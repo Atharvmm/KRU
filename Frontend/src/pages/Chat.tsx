@@ -1,0 +1,345 @@
+import { useEffect, useMemo, useRef, useState, type FormEvent } from "react";
+import { Link, useNavigate, useParams } from "react-router-dom";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
+import { Plus, Send } from "lucide-react";
+import { Avatar } from "@/components/ui/Avatar";
+import { Button } from "@/components/ui/Button";
+import { Empty, Spinner } from "@/components/ui/Card";
+import { Field, Input } from "@/components/ui/Field";
+import { Modal } from "@/components/ui/Modal";
+import { chatApi, matchApi } from "@/lib/endpoints";
+import { useAuth } from "@/hooks/useAuth";
+import { useChatSocket } from "@/hooks/useChatSocket";
+import { useToast } from "@/hooks/useToast";
+import { relativeTime } from "@/lib/format";
+import { cn } from "@/lib/cn";
+import { ApiError } from "@/lib/api";
+import type { Conversation } from "@/types/api";
+
+export function ChatPage() {
+  const { conversationId } = useParams();
+  const { user } = useAuth();
+  const [mode, setMode] = useState("");
+  const [rules, setRules] = useState(false);
+  const [groupOpen, setGroupOpen] = useState(false);
+  const list = useQuery({
+    queryKey: ["chat", "conversations", mode],
+    queryFn: async () => (await chatApi.conversations(undefined, mode || undefined)).data,
+  });
+  const pending = (list.data ?? []).filter((c) => c.my_status === "pending");
+  const active = (list.data ?? []).filter((c) => c.my_status !== "pending");
+  const selected = Number(conversationId) || active[0]?.id;
+
+  return (
+    <div className="flex min-h-[calc(100vh-4rem)] flex-col lg:flex-row">
+      <aside className="w-full shrink-0 border-b border-line lg:w-[340px] lg:border-r lg:border-b-0">
+        <div className="flex items-center justify-between px-4 py-4">
+          <h1 className="text-[16px] font-semibold">Chat</h1>
+          <div className="flex gap-1">
+            <Button size="sm" variant="ghost" onClick={() => setRules(true)}>
+              Rules
+            </Button>
+            <Button size="sm" variant="secondary" onClick={() => setGroupOpen(true)} aria-label="New group">
+              <Plus size={16} />
+            </Button>
+          </div>
+        </div>
+        <div className="flex gap-1 px-3 pb-3">
+          {["", "project", "hackathon"].map((m) => (
+            <button
+              key={m || "all"}
+              onClick={() => setMode(m)}
+              className={cn(
+                "rounded-full border px-2.5 py-1 text-[11px] font-medium",
+                mode === m ? "border-primary/30 bg-primary/10 text-primary" : "border-line text-muted",
+              )}
+            >
+              {m || "All"}
+            </button>
+          ))}
+        </div>
+        {pending.length ? (
+          <div className="px-3 pb-2">
+            <div className="mb-1 font-mono text-[10px] uppercase text-faint">Invites</div>
+            {pending.map((c) => (
+              <InviteRow key={c.id} conv={c} />
+            ))}
+          </div>
+        ) : null}
+        <div className="max-h-[50vh] overflow-y-auto lg:max-h-[calc(100vh-12rem)]">
+          {list.isLoading ? <Spinner /> : null}
+          {!active.length && !list.isLoading ? (
+            <p className="px-4 py-8 text-center text-[13px] text-muted">Matches open a thread here.</p>
+          ) : null}
+          {active.map((c) => (
+            <Link
+              key={c.id}
+              to={`/chat/${c.id}`}
+              className={cn("flex items-center gap-3 px-4 py-3 hover:bg-recessed", selected === c.id && "bg-recessed")}
+            >
+              <Avatar src={other(c, user?.id)?.avatar_url} name={titleOf(c, user?.id)} size="sm" className="rounded-full" />
+              <div className="min-w-0 flex-1">
+                <div className="flex justify-between gap-2">
+                  <span className="truncate text-[14px] font-semibold">{titleOf(c, user?.id)}</span>
+                  <span className="shrink-0 font-mono text-[10px] text-faint">{relativeTime(c.last_message_at)}</span>
+                </div>
+                <div className="truncate text-[12px] text-muted">{c.last_message?.body ?? c.match_mode ?? c.type}</div>
+              </div>
+              {c.unread_count > 0 ? (
+                <span className="rounded-full bg-primary px-1.5 text-[10px] font-bold text-white">{c.unread_count}</span>
+              ) : null}
+            </Link>
+          ))}
+        </div>
+      </aside>
+      <section className="min-w-0 flex-1">
+        {selected ? <Thread id={selected} /> : <Empty title="Pick a conversation" />}
+      </section>
+      <Modal open={rules} onClose={() => setRules(false)} title="Chat rules">
+        <ul className="list-disc space-y-2 pl-5 text-[14px] leading-6 text-muted">
+          <li>Keep the conversation about the work. Be direct and kind.</li>
+          <li>Don’t share personal contact details until you trust the other person.</li>
+          <li>No harassment, spam, or recruiting for unrelated jobs.</li>
+          <li>If something feels off, use Report on their profile and leave the chat.</li>
+        </ul>
+      </Modal>
+      <CreateGroup open={groupOpen} onClose={() => setGroupOpen(false)} />
+    </div>
+  );
+}
+
+function other(c: Conversation, me?: number) {
+  return c.participants.find((p) => p.user_id !== me);
+}
+function titleOf(c: Conversation | undefined, me?: number) {
+  if (!c) return "Conversation";
+  if (c.title) return c.title;
+  return other(c, me)?.full_name ?? "Conversation";
+}
+
+function InviteRow({ conv }: { conv: Conversation }) {
+  const qc = useQueryClient();
+  return (
+    <div className="mb-2 rounded-xl border border-line bg-surface p-3">
+      <div className="text-[13px] font-semibold">{conv.title ?? "Group invite"}</div>
+      <div className="mt-2 flex gap-2">
+        <Button
+          size="sm"
+          onClick={async () => {
+            await chatApi.respond(conv.id, true);
+            qc.invalidateQueries({ queryKey: ["chat"] });
+          }}
+        >
+          Join
+        </Button>
+        <Button
+          size="sm"
+          variant="secondary"
+          onClick={async () => {
+            await chatApi.respond(conv.id, false);
+            qc.invalidateQueries({ queryKey: ["chat"] });
+          }}
+        >
+          Decline
+        </Button>
+      </div>
+    </div>
+  );
+}
+
+function Thread({ id }: { id: number }) {
+  const { user } = useAuth();
+  const qc = useQueryClient();
+  const toast = useToast();
+  const sock = useChatSocket();
+  const [text, setText] = useState("");
+  const bottom = useRef<HTMLDivElement>(null);
+  const conv = useQuery({ queryKey: ["chat", "conv", id], queryFn: async () => (await chatApi.get(id)).data });
+  const msgs = useQuery({ queryKey: ["chat", "messages", id], queryFn: async () => (await chatApi.messages(id)).data });
+  const prompts = useQuery({ queryKey: ["chat", "prompts"], queryFn: async () => (await chatApi.prompts()).data });
+  const matchId = conv.data?.match_id;
+
+  useEffect(() => {
+    bottom.current?.scrollIntoView({ behavior: "smooth" });
+    const last = msgs.data?.[msgs.data.length - 1];
+    if (last) {
+      chatApi.read(id, last.id).catch(() => {});
+      sock.read(id, last.id);
+      qc.invalidateQueries({ queryKey: ["chat", "conversations"] });
+    }
+  }, [msgs.data, id, sock, qc]);
+
+  async function send(e?: FormEvent, body?: string, type?: string) {
+    e?.preventDefault();
+    const payload = (body ?? text).trim();
+    if (!payload) return;
+    setText("");
+    if (!sock.send(id, payload)) {
+      try {
+        await chatApi.send(id, payload, type);
+        qc.invalidateQueries({ queryKey: ["chat", "messages", id] });
+      } catch (err) {
+        toast(err instanceof ApiError ? err.message : "Could not send", "err");
+      }
+    }
+  }
+
+  const name = titleOf(conv.data, user?.id);
+
+  return (
+    <div className="flex h-[calc(100vh-8rem)] flex-col lg:h-[calc(100vh-4rem)]">
+      <header className="flex items-center justify-between border-b border-line px-4 py-3">
+        <div>
+          <div className="font-semibold">{name}</div>
+          <div className="text-[12px] capitalize text-muted">{conv.data?.match_mode || conv.data?.type}</div>
+        </div>
+        {matchId ? <CommitBar matchId={matchId} /> : null}
+      </header>
+      <div className="flex-1 space-y-3 overflow-y-auto px-4 py-4">
+        {msgs.isLoading ? <Spinner /> : null}
+        {(msgs.data ?? []).map((m) => {
+          const mine = m.sender_id === user?.id;
+          return (
+            <div key={m.id} className={cn("flex", mine ? "justify-end" : "justify-start")}>
+              <div
+                className={cn(
+                  "max-w-[80%] rounded-2xl px-3.5 py-2 text-[14px] leading-5",
+                  mine ? "bg-primary text-white" : "bg-inset text-ink",
+                )}
+              >
+                {!mine && conv.data?.type !== "direct" ? (
+                  <div className="mb-0.5 text-[11px] font-semibold opacity-80">{m.sender_name}</div>
+                ) : null}
+                {m.body}
+              </div>
+            </div>
+          );
+        })}
+        <div ref={bottom} />
+      </div>
+      {(msgs.data?.length ?? 0) < 3 && prompts.data?.length ? (
+        <div className="flex gap-2 overflow-x-auto px-4 pb-2">
+          {prompts.data.slice(0, 4).map((p) => (
+            <button
+              key={p}
+              onClick={() => send(undefined, p, "pitch_prompt")}
+              className="shrink-0 rounded-full border border-line bg-surface px-3 py-1 text-[12px] text-muted hover:text-ink"
+            >
+              {p.slice(0, 42)}…
+            </button>
+          ))}
+        </div>
+      ) : null}
+      <form onSubmit={send} className="flex gap-2 border-t border-line p-3">
+        <input
+          value={text}
+          onChange={(e) => {
+            setText(e.target.value);
+            sock.typing(id);
+          }}
+          placeholder="Message"
+          className="h-11 flex-1 rounded-lg border border-line bg-inset px-3 text-[14px] outline-none focus:border-primary focus:bg-surface"
+        />
+        <Button type="submit" disabled={!text.trim()}>
+          <Send size={16} />
+        </Button>
+      </form>
+    </div>
+  );
+}
+
+function CommitBar({ matchId }: { matchId: number }) {
+  const qc = useQueryClient();
+  const toast = useToast();
+  const match = useQuery({ queryKey: ["match", matchId], queryFn: async () => (await matchApi.get(matchId)).data });
+  if (!match.data || match.data.my_commitment === "committed") return null;
+  return (
+    <div className="flex gap-2">
+      <Button
+        size="sm"
+        onClick={async () => {
+          try {
+            await matchApi.commit(matchId, { decision: "commit" });
+            qc.invalidateQueries({ queryKey: ["match"] });
+            qc.invalidateQueries({ queryKey: ["profile"] });
+            toast("You’re committed. It now shows on your profile.", "ok");
+          } catch (e) {
+            toast(e instanceof ApiError ? e.message : "Could not commit", "err");
+          }
+        }}
+      >
+        Commit
+      </Button>
+      <Button
+        size="sm"
+        variant="ghost"
+        onClick={async () => {
+          await matchApi.commit(matchId, { decision: "decline" });
+          qc.invalidateQueries({ queryKey: ["match"] });
+        }}
+      >
+        Decline
+      </Button>
+    </div>
+  );
+}
+
+function CreateGroup({ open, onClose }: { open: boolean; onClose: () => void }) {
+  const qc = useQueryClient();
+  const nav = useNavigate();
+  const toast = useToast();
+  const [title, setTitle] = useState("");
+  const [ids, setIds] = useState("");
+  const matches = useQuery({ queryKey: ["matches"], queryFn: async () => (await matchApi.list()).data, enabled: open });
+  const people = useMemo(() => matches.data?.map((m) => m.other) ?? [], [matches.data]);
+
+  return (
+    <Modal open={open} onClose={onClose} title="New group chat">
+      <div className="flex flex-col gap-3">
+        <Field label="Group name">
+          <Input value={title} onChange={(e) => setTitle(e.target.value)} />
+        </Field>
+        <p className="text-[13px] text-muted">Invite people you’ve already matched with. They’ll need to accept.</p>
+        <div className="flex max-h-40 flex-col gap-1 overflow-y-auto">
+          {people.map((p) => {
+            const on = ids.split(",").map(Number).includes(p.user_id);
+            return (
+              <button
+                key={p.user_id}
+                type="button"
+                className={cn("flex items-center gap-2 rounded-lg px-2 py-1.5 text-left text-[13px]", on && "bg-primary/10")}
+                onClick={() => {
+                  const set = new Set(ids.split(",").filter(Boolean).map(Number));
+                  if (set.has(p.user_id)) set.delete(p.user_id);
+                  else set.add(p.user_id);
+                  setIds([...set].join(","));
+                }}
+              >
+                <Avatar src={p.avatar_url} name={p.full_name} size="sm" />
+                {p.full_name}
+              </button>
+            );
+          })}
+        </div>
+        <Button
+          disabled={!title || !ids}
+          onClick={async () => {
+            try {
+              const { data } = await chatApi.createGroup(
+                title,
+                ids.split(",").map(Number).filter(Boolean),
+              );
+              qc.invalidateQueries({ queryKey: ["chat"] });
+              onClose();
+              nav(`/chat/${data.id}`);
+            } catch (e) {
+              toast(e instanceof ApiError ? e.message : "Could not create group", "err");
+            }
+          }}
+        >
+          Create group
+        </Button>
+      </div>
+    </Modal>
+  );
+}

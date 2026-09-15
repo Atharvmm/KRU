@@ -1,0 +1,175 @@
+import { Flag, Github, Globe, Linkedin, MapPin } from "lucide-react";
+import { useState } from "react";
+import { Link } from "react-router-dom";
+import { Avatar } from "@/components/ui/Avatar";
+import { Chip } from "@/components/ui/Card";
+import { ReportDialog } from "@/components/ReportDialog";
+import { mediaUrl } from "@/lib/config";
+import { availabilityLabel, experienceLabel, formatRange, intentLabel } from "@/lib/format";
+import type { ProfileCard, ScoreBreakdown } from "@/types/api";
+
+function ScoreBar({ breakdown, score }: { breakdown?: ScoreBreakdown; score?: number }) {
+  if (score === undefined) return null;
+  const skills = (breakdown?.skill_fit ?? 0) + (breakdown?.role_fit ?? 0);
+  const goals = (breakdown?.interest_overlap ?? 0) + (breakdown?.shared_context ?? 0);
+  const time = (breakdown?.availability ?? 0) + (breakdown?.experience ?? 0) + (breakdown?.location ?? 0);
+  const total = skills + goals + time || 1;
+  return (
+    <div className="min-w-[170px] rounded-xl border border-line bg-inset/60 p-4">
+      <div className="flex items-baseline gap-1.5">
+        <span className="text-3xl font-extrabold tracking-tight text-primary">{Math.round(score)}%</span>
+        <span className="font-mono text-[10px] font-semibold uppercase tracking-wider text-faint">Affinity</span>
+      </div>
+      <div className="mt-2 h-2 w-full overflow-hidden rounded-full bg-line flex">
+        <div className="h-full bg-primary" style={{ width: `${(skills / total) * 100}%` }} />
+        <div className="h-full bg-sage" style={{ width: `${(goals / total) * 100}%` }} />
+        <div className="h-full bg-amber" style={{ width: `${(time / total) * 100}%` }} />
+      </div>
+      <div className="mt-1.5 flex justify-between font-mono text-[10px] text-faint">
+        <span className="text-primary">Skills</span>
+        <span className="text-sage-deep">Goals</span>
+        <span className="text-amber-deep">Fit</span>
+      </div>
+    </div>
+  );
+}
+
+export function BuilderCard({
+  card,
+  score,
+  breakdown,
+  compact,
+}: {
+  card: ProfileCard;
+  score?: number;
+  breakdown?: ScoreBreakdown;
+  compact?: boolean;
+}) {
+  const [report, setReport] = useState(false);
+  const loc = [card.location_city, card.location_country].filter(Boolean).join(", ");
+
+  return (
+    <div className={compact ? "" : "space-y-6"}>
+      <div className="flex flex-col gap-5 md:flex-row md:items-start md:justify-between">
+        <div className="flex items-start gap-4">
+          <Avatar src={card.avatar_url} name={card.full_name} size={compact ? "lg" : "xl"} />
+          <div>
+            <div className="flex flex-wrap items-center gap-2">
+              <Link to={`/people/${card.user_id}`} className="text-2xl font-bold tracking-tight text-ink hover:text-primary">
+                {card.full_name}
+              </Link>
+              {card.is_pro ? (
+                <span className="rounded font-mono text-[11px] font-semibold text-primary bg-primary/10 border border-primary/20 px-2 py-0.5">
+                  PRO
+                </span>
+              ) : null}
+              <Chip>{experienceLabel(card.experience_level)}</Chip>
+            </div>
+            {card.headline ? <p className="mt-1 text-[14px] text-muted">{card.headline}</p> : null}
+            <div className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1 text-[13px] text-muted">
+              {loc ? (
+                <span className="inline-flex items-center gap-1">
+                  <MapPin size={14} /> {loc}
+                  {card.is_remote_ok ? " · remote ok" : ""}
+                </span>
+              ) : null}
+              <span className="text-sage-deep">{availabilityLabel(card.availability)}</span>
+              <span>{intentLabel(card.project_intent)}</span>
+            </div>
+          </div>
+        </div>
+        <ScoreBar score={score} breakdown={breakdown} />
+      </div>
+
+      {card.bio ? (
+        <blockquote className="rounded-r-xl border-l-2 border-primary bg-inset/40 py-2 pl-4 pr-3 text-[15px] italic leading-relaxed text-ink">
+          {card.bio}
+        </blockquote>
+      ) : null}
+
+      {card.roles?.length ? (
+        <div>
+          <div className="mb-2 font-mono text-[11px] uppercase tracking-wider text-faint">Roles</div>
+          <div className="flex flex-wrap gap-2">
+            {card.roles.map((r) => (
+              <Chip key={r.id} tone="primary">
+                {r.name}
+              </Chip>
+            ))}
+          </div>
+        </div>
+      ) : null}
+
+      {card.skills?.length ? (
+        <div>
+          <div className="mb-2 font-mono text-[11px] uppercase tracking-wider text-faint">Skills</div>
+          <div className="flex flex-wrap gap-2">
+            {card.skills.map((s) => (
+              <Chip key={s.id}>#{s.name}</Chip>
+            ))}
+          </div>
+        </div>
+      ) : null}
+
+      {card.interests?.length ? (
+        <div>
+          <div className="mb-2 font-mono text-[11px] uppercase tracking-wider text-faint">Interests</div>
+          <div className="flex flex-wrap gap-2">
+            {card.interests.map((s) => (
+              <Chip key={s.id} tone="amber">
+                {s.name}
+              </Chip>
+            ))}
+          </div>
+        </div>
+      ) : null}
+
+      {card.commitments?.length ? (
+        <div className="rounded-xl border border-amber/30 bg-amber-soft/50 p-3 text-[13px]">
+          <div className="font-semibold text-amber-deep">Currently committed</div>
+          {card.commitments.map((c, i) => (
+            <div key={i} className="mt-1 text-muted">
+              {c.title} {c.ends_at ? `· ${formatRange(c.starts_at, c.ends_at)}` : ""}
+            </div>
+          ))}
+        </div>
+      ) : null}
+
+      <div className="flex flex-wrap items-center gap-2">
+        {card.resume_url ? (
+          <a
+            href={mediaUrl(card.resume_url)}
+            target="_blank"
+            rel="noreferrer"
+            className="inline-flex h-9 items-center rounded-lg border border-line bg-surface px-3 text-[12px] font-medium hover:bg-inset"
+          >
+            View resume
+          </a>
+        ) : null}
+        {card.github_url ? (
+          <a href={card.github_url} target="_blank" rel="noreferrer" className="rounded-lg border border-line p-2 text-muted hover:text-ink">
+            <Github size={16} />
+          </a>
+        ) : null}
+        {card.linkedin_url ? (
+          <a href={card.linkedin_url} target="_blank" rel="noreferrer" className="rounded-lg border border-line p-2 text-muted hover:text-ink">
+            <Linkedin size={16} />
+          </a>
+        ) : null}
+        {card.portfolio_url ? (
+          <a href={card.portfolio_url} target="_blank" rel="noreferrer" className="rounded-lg border border-line p-2 text-muted hover:text-ink">
+            <Globe size={16} />
+          </a>
+        ) : null}
+        <button
+          type="button"
+          onClick={() => setReport(true)}
+          className="ml-auto inline-flex items-center gap-1 text-[12px] text-muted hover:text-danger"
+        >
+          <Flag size={14} /> Report
+        </button>
+      </div>
+      <ReportDialog userId={card.user_id} open={report} onClose={() => setReport(false)} />
+    </div>
+  );
+}

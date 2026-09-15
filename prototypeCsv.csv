@@ -1,0 +1,619 @@
+<!DOCTYPE html>
+
+<html lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<link href="https://fonts.googleapis.com" rel="preconnect"/>
+<link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&amp;family=Plus+Jakarta+Sans:wght@400;500;600;700;800&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<script id="tailwind-config">
+    tailwind.config = {
+      darkMode: "class",
+      theme: {
+        extend: {
+          "colors": {
+            "surface-container-low": "#f8f3eb",
+            "on-primary": "#ffffff",
+            "outline": "#777586",
+            "secondary-fixed-dim": "#4edea3",
+            "inverse-on-surface": "#f5f0e8",
+            "on-tertiary-fixed-variant": "#6e3900",
+            "primary": "#4335cc",
+            "tertiary-fixed-dim": "#ffb77d",
+            "surface-tint": "#5146da",
+            "surface-container-lowest": "#ffffff",
+            "error": "#ba1a1a",
+            "on-tertiary-fixed": "#2f1500",
+            "on-surface-variant": "#57534e",
+            "tertiary-fixed": "#ffdcc3",
+            "on-tertiary-container": "#ffe3d0",
+            "primary-container": "#5445e5",
+            "on-tertiary": "#ffffff",
+            "outline-variant": "#e7e2da",
+            "background": "#fef9f1", 
+            "primary-fixed-dim": "#c4c0ff",
+            "tertiary": "#8c4a00",
+            "secondary-container": "#e6f8f0",
+            "on-secondary": "#ffffff",
+            "on-surface": "#1c1917",
+            "surface-container-highest": "#ded9d2",
+            "on-secondary-fixed": "#002113",
+            "secondary": "#026c4a",
+            "on-secondary-container": "#015c3e",
+            "surface-container": "#f4efe7",
+            "surface-container-high": "#eae4db",
+            "on-secondary-fixed-variant": "#005236",
+            "tertiary-container": "#ffeedc",
+            "on-primary-fixed-variant": "#3827c2",
+            "on-error": "#ffffff",
+            "inverse-surface": "#32302b",
+            "primary-fixed": "#e3dfff",
+            "on-primary-fixed": "#110068",
+            "secondary-fixed": "#6ffbbe",
+            "surface-dim": "#ded9d2",
+            "on-primary-container": "#ffffff",
+            "on-error-container": "#93000a",
+            "error-container": "#ffdad6",
+            "on-background": "#1c1917",
+            "inverse-primary": "#c4c0ff",
+            "surface": "#fbf8f2",
+            "surface-variant": "#e7e2da",
+            "surface-bright": "#fef9f1"
+          },
+          "borderRadius": {
+            "DEFAULT": "0.375rem",
+            "lg": "0.625rem",
+            "xl": "0.875rem",
+            "2xl": "1.25rem",
+            "full": "9999px"
+          },
+          "fontFamily": {
+            "sans": ["Plus Jakarta Sans", "sans-serif"],
+            "mono": ["JetBrains Mono", "monospace"]
+          }
+        }
+      }
+    }
+  </script>
+<style>
+    @layer base {
+      html, body { margin: 0; padding: 0; }
+      body { overscroll-behavior: none; }
+    }
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-thumb { background: #e5dfd5; border-radius: 9999px; }
+  </style>
+</head>
+<body class="bg-surface font-sans text-on-surface antialiased selection:bg-primary/15 selection:text-primary min-h-screen">
+<!-- Main Sticky App Navigation Header -->
+<header class="fixed top-0 left-0 right-0 z-50 bg-[#fbf8f2]/90 backdrop-blur-md border-b border-outline-variant/70">
+<div class="h-16 max-w-[1560px] mx-auto px-6 flex items-center justify-between gap-6">
+<!-- Brand & Global Tabs -->
+<div class="flex items-center gap-8">
+<a class="flex items-center gap-2 group select-none" href="#">
+<img alt="KRU Logo" class="h-7 w-auto object-contain" src="https://lh3.googleusercontent.com/aida/AEtjO1XnC-X-T0sctIdGKoab-_kgbBF0kItYrkEOHkMcKS9vfjRRCS33lIpTu22NvD6eDg3KzcRQHc5V3Q6AgNo2PmDxBMewRnY9eTw4bw1ZjhGWKc9YnX7Ep3PxFuP8HLrglOT9WQ1qr3A8mndjPlvLAgtvEUY_hdOS-TpE_oAIBs3myw-b7DifCk0KgPnYMyddBtpN4tJ06c20cieAmLGJL7iKNKzWpwlrzqso7IftagcTbELdivBWasCtiok"/>
+<span class="font-mono text-[10px] tracking-wider uppercase text-secondary font-semibold bg-secondary-container px-2 py-0.5 rounded-md border border-secondary/20">Cohort S25</span>
+</a>
+<nav class="hidden xl:flex items-center gap-1 bg-surface-container-low p-1 rounded-xl border border-outline-variant/60">
+<a aria-current="page" class="px-3.5 py-1.5 rounded-lg font-medium text-[13px] bg-surface-container-lowest text-primary shadow-sm border border-black/[0.04]" href="#">
+            Discover
+          </a>
+<a class="px-3.5 py-1.5 rounded-lg font-medium text-[13px] text-on-surface-variant hover:text-on-surface hover:bg-surface-container-highest/40 transition-colors" href="#">
+            Hackathons
+          </a>
+<a class="px-3.5 py-1.5 rounded-lg font-medium text-[13px] text-on-surface-variant hover:text-on-surface hover:bg-surface-container-highest/40 transition-colors" href="#">
+            Projects
+          </a>
+<a class="px-3.5 py-1.5 rounded-lg font-medium text-[13px] text-on-surface-variant hover:text-on-surface hover:bg-surface-container-highest/40 transition-colors flex items-center gap-1.5" href="#">
+            Matches
+            <span class="px-1.5 py-0.2 rounded-full bg-primary/10 text-primary font-mono text-[11px] font-semibold">3</span>
+</a>
+<a class="px-3.5 py-1.5 rounded-lg font-medium text-[13px] text-on-surface-variant hover:text-on-surface hover:bg-surface-container-highest/40 transition-colors" href="#">
+            Chat
+          </a>
+<a class="px-3.5 py-1.5 rounded-lg font-medium text-[13px] text-on-surface-variant hover:text-on-surface hover:bg-surface-container-highest/40 transition-colors" href="#">
+            Project Workspace
+          </a>
+</nav>
+</div>
+<!-- Right Controls & User Profile -->
+<div class="flex items-center gap-4">
+<!-- Mode Switcher -->
+<div class="hidden md:flex items-center bg-surface-container-low p-1 rounded-lg border border-outline-variant/60 text-[12px] font-medium">
+<button class="px-2.5 py-1 rounded-md text-on-surface-variant hover:text-on-surface transition-colors">Project Mode</button>
+<button class="flex items-center gap-1.5 px-2.5 py-1 rounded-md bg-surface-container-lowest text-on-surface shadow-xs font-semibold border border-black/[0.04]">
+<span class="w-1.5 h-1.5 rounded-full bg-primary"></span>
+            Hackathon Mode
+          </button>
+</div>
+<!-- Global Search Bar -->
+<div class="hidden lg:flex items-center bg-surface-container-lowest border border-outline-variant/80 rounded-lg px-3 py-1.5 w-60 shadow-xs">
+<span class="material-symbols-outlined text-[18px] text-outline mr-2">search</span>
+<span class="text-[13px] text-outline flex-1">Search builders, skills...</span>
+<kbd class="font-mono text-[11px] text-outline bg-surface-container px-1.5 py-0.5 rounded border border-outline-variant">⌘K</kbd>
+</div>
+<!-- Notifications & Profile -->
+<div class="flex items-center gap-2.5 pl-2 border-l border-outline-variant/70">
+<button class="relative p-2 rounded-lg text-on-surface-variant hover:text-on-surface hover:bg-surface-container-low transition-colors">
+<span class="material-symbols-outlined text-[20px]">notifications</span>
+<span class="absolute top-2 right-2 w-2 h-2 rounded-full bg-primary"></span>
+</button>
+<div class="flex items-center gap-2 cursor-pointer p-1 rounded-lg hover:bg-surface-container-low transition-colors">
+<div class="relative">
+<img alt="User profile" class="w-8 h-8 rounded-full object-cover ring-1 ring-outline-variant" src="https://lh3.googleusercontent.com/aida/AEtjO1VBdj0vBH5whBCf3IhAx4HQex52N22_puOUw0vYHnNijc5U614Mb7NPVjdtNaIODj2oc6X9WgbE1V36QR30VW69INwhI8AQeVeR5t3_6TmAN7nQFoMxLharj1l55BKY_Qbn9QqKmLUBUyBAbymX-YPVtezP1lFgEjHskdaHQIPxRSHBkC_a_IBg3ZEay3dZlmu9RMohZRl12oCLfefkFb_jvWc3J4ATm93hD9yxGnTn8zfyeMhi6m_6Flk"/>
+<span class="absolute bottom-0 right-0 w-2.5 h-2.5 rounded-full bg-secondary border-2 border-surface-container-lowest"></span>
+</div>
+<span class="hidden sm:inline-block font-mono text-[11px] text-primary bg-primary/10 border border-primary/20 px-2 py-0.5 rounded font-semibold">LEAD</span>
+</div>
+</div>
+</div>
+</div>
+</header>
+<!-- Main Content Viewport -->
+<main class="w-full pt-16 min-h-screen">
+<div class="flex flex-col w-full">
+<!-- Context Subheader & Control Bar -->
+<section class="w-full bg-surface-container-low/70 border-b border-outline-variant/80 py-4 px-6">
+<div class="max-w-[1560px] mx-auto flex flex-col gap-3.5">
+<!-- Upper Tier: Hackathon Context & Quota Gauge -->
+<div class="flex flex-wrap items-center justify-between gap-4">
+<div class="flex items-center gap-3 flex-wrap">
+<div class="flex items-center gap-2.5 bg-surface-container-lowest px-3.5 py-1.5 rounded-full border border-outline-variant shadow-xs">
+<span class="w-2 h-2 rounded-full bg-primary"></span>
+<div class="flex items-center gap-1.5 text-[13px]">
+<span class="font-semibold text-on-surface">Global AI Hackathon 2025</span>
+<span class="text-outline font-normal">• 48h Sprint</span>
+</div>
+<span class="bg-surface-container font-mono text-[11px] text-on-surface-variant px-2 py-0.5 rounded-md border border-outline-variant">Starts in 2d 14h</span>
+</div>
+<!-- Quick Sprint Filter / Status Pill -->
+<span class="hidden sm:inline-flex items-center gap-1 text-[12px] text-outline">
+<span class="material-symbols-outlined text-[15px] text-secondary">verified</span>
+                Verified Matchmaking Active
+              </span>
+</div>
+<!-- Quota Ticker & Rate Limit Indicator -->
+<div class="flex items-center gap-4 bg-surface-container-lowest px-4 py-1.5 rounded-xl border border-outline-variant/90 shadow-xs text-[13px]">
+<div class="flex items-center gap-1.5">
+<span class="material-symbols-outlined text-[17px] text-primary">bolt</span>
+<span class="font-mono font-semibold text-on-surface">5/7 Builds</span>
+<span class="text-outline text-[12px]">remaining today</span>
+</div>
+<span class="w-1 h-1 rounded-full bg-outline-variant"></span>
+<div class="flex items-center gap-1.5">
+<span class="material-symbols-outlined text-[16px] text-tertiary">star</span>
+<span class="font-mono text-tertiary font-semibold text-[12px]">3 Superbuilds</span>
+</div>
+<span class="w-1 h-1 rounded-full bg-outline-variant"></span>
+<span class="text-[12px] text-outline flex items-center gap-1">
+<span class="material-symbols-outlined text-[14px]">schedule</span> Reset in 6h
+              </span>
+</div>
+</div>
+<!-- Lower Tier: Tactical Filters Array -->
+<div class="flex flex-wrap items-center justify-between gap-3 pt-1">
+<div class="flex items-center gap-2 flex-wrap">
+<button class="flex items-center gap-1.5 bg-surface-container-lowest border border-outline-variant px-3 py-1.5 rounded-lg text-on-surface text-[12px] hover:bg-surface-container transition-colors shadow-xs">
+<span class="text-outline">Looking for:</span>
+<span class="font-semibold text-on-surface">All Builders</span>
+<span class="material-symbols-outlined text-[16px] text-outline">keyboard_arrow_down</span>
+</button>
+<button class="flex items-center gap-1.5 bg-surface-container-lowest border border-outline-variant px-3 py-1.5 rounded-lg text-on-surface text-[12px] hover:bg-surface-container transition-colors shadow-xs">
+<span class="text-outline">Role:</span>
+<span class="font-semibold text-primary">AI/ML, Fullstack, UI/UX</span>
+<span class="material-symbols-outlined text-[16px] text-outline">keyboard_arrow_down</span>
+</button>
+<button class="flex items-center gap-1.5 bg-surface-container-lowest border border-outline-variant px-3 py-1.5 rounded-lg text-on-surface text-[12px] hover:bg-surface-container transition-colors shadow-xs">
+<span class="text-outline">Experience:</span>
+<span class="font-semibold text-on-surface">Intermediate to Pro</span>
+<span class="material-symbols-outlined text-[16px] text-outline">keyboard_arrow_down</span>
+</button>
+<button class="flex items-center gap-1.5 bg-surface-container-lowest border border-outline-variant px-3 py-1.5 rounded-lg text-on-surface text-[12px] hover:bg-surface-container transition-colors shadow-xs">
+<span class="text-outline">Availability:</span>
+<span class="font-semibold text-secondary">20+ hrs/wk</span>
+<span class="material-symbols-outlined text-[16px] text-outline">keyboard_arrow_down</span>
+</button>
+<button class="flex items-center gap-1 bg-surface-container border border-outline-variant text-on-surface-variant hover:text-on-surface px-2.5 py-1.5 rounded-lg text-[12px] font-medium transition-colors">
+<span class="material-symbols-outlined text-[15px]">tune</span>
+<span>Filters</span>
+</button>
+</div>
+<div class="flex items-center gap-3">
+<span class="font-mono text-[12px] text-outline">Queue: 42 Profiles</span>
+<div class="flex items-center bg-surface-container-lowest border border-outline-variant p-0.5 rounded-lg">
+<button class="p-1 rounded bg-surface-container text-on-surface shadow-xs">
+<span class="material-symbols-outlined text-[16px]">view_carousel</span>
+</button>
+<button class="p-1 rounded text-outline hover:text-on-surface">
+<span class="material-symbols-outlined text-[16px]">grid_view</span>
+</button>
+</div>
+</div>
+</div>
+</div>
+</section>
+<!-- Main Deck & Right Rail Container -->
+<div class="w-full px-6 py-8 max-w-[1560px] mx-auto">
+<div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+<!-- Left / Center Candidate Showcase Deck (Col 1-8) -->
+<div class="lg:col-span-8 flex flex-col gap-4">
+<!-- Deck Container with Warm Layered Depth -->
+<div class="relative w-full">
+<!-- Subtle Paper Stack Elevation Layers -->
+<div class="absolute -top-2 left-4 right-4 h-5 bg-surface-container-low border border-outline-variant rounded-2xl opacity-70 pointer-events-none"></div>
+<div class="absolute -top-1 left-2 right-2 h-4 bg-surface-container border border-outline-variant rounded-2xl opacity-90 pointer-events-none"></div>
+<!-- Main Focus Card -->
+<div class="relative bg-surface-container-lowest border border-outline-variant rounded-2xl p-8 sm:p-10 shadow-[0_4px_24px_rgba(0,0,0,0.03)] overflow-hidden">
+<!-- Card Header: Profile Info, Verified Status, Match Affinity -->
+<div class="flex flex-col md:flex-row md:items-start justify-between gap-6 pb-6 border-b border-outline-variant/60">
+<div class="flex items-start gap-5">
+<!-- Builder Avatar -->
+<div class="relative flex-shrink-0">
+<img class="w-20 h-20 rounded-2xl object-cover ring-2 ring-outline-variant/80 shadow-xs" data-alt="A cinematic studio close-up portrait of Aarav, a 20-year-old South Asian tech builder wearing a black hoodie with subtle cybernetic neon reflections, deep slate background with indigo and cyan ambient lighting." src="https://lh3.googleusercontent.com/aida-public/AB6AXuDKI812ZmmHIwCZgR-U7jMOG0zPQxuQi0xn6xpQiShGeTzQTRfSF0IsnbDK_E18deRSX23ALP8Kd5_Yb0W_YzD9SyEpnyB9i4GI5IszWMZIbmh2mGCy9Fzx-h5UKk_CEkPl8kQRAo6MJt6aMotw-RbFNLCnyEqOz8U59iOUOvhJPyJpeQxUeiWDp8wqlah9X3h5W_7_1BMSR4W5CKfeKMxlI980y2MfWCqWUQnngEmsqzpKKtbhSfJNyQ"/>
+<span class="absolute -bottom-1 -right-1 bg-surface-container-lowest px-2 py-0.5 rounded-full flex items-center gap-1 border border-outline-variant shadow-xs">
+<span class="w-2 h-2 rounded-full bg-secondary"></span>
+<span class="font-mono text-[10px] text-secondary font-bold">READY</span>
+</span>
+</div>
+<!-- Builder Meta Info -->
+<div class="flex flex-col">
+<div class="flex items-center gap-2.5 flex-wrap">
+<h2 class="text-2xl font-bold tracking-tight text-on-surface">Aarav Sharma</h2>
+<span class="font-mono text-[12px] text-outline bg-surface-container-low px-2 py-0.5 rounded border border-outline-variant/70">20 y/o</span>
+<span class="bg-primary/10 text-primary border border-primary/20 text-[11px] font-semibold px-2.5 py-0.5 rounded-full flex items-center gap-1">
+<span class="material-symbols-outlined text-[13px]">bolt</span> Hackathon Hustler
+                        </span>
+</div>
+<p class="text-[14px] text-on-surface-variant mt-1 leading-relaxed">
+                        Engineering Student • Full-Stack &amp; Autonomous Agent Specialist
+                      </p>
+<div class="flex items-center gap-3 mt-2 text-outline text-[13px] flex-wrap">
+<span class="flex items-center gap-1">
+<span class="material-symbols-outlined text-[16px]">location_on</span> SF / Bangalore (UTC-7 &amp; UTC+5:30)
+                        </span>
+<span class="text-outline-variant">•</span>
+<span class="flex items-center gap-1 text-secondary font-medium">
+<span class="material-symbols-outlined text-[16px]">schedule</span> 35+ hrs commitment
+                        </span>
+<span class="text-outline-variant">•</span>
+<span class="flex items-center gap-1 text-secondary">
+<span class="material-symbols-outlined text-[16px]">verified</span> Identity Verified
+                        </span>
+</div>
+</div>
+</div>
+<!-- Clean Editorial Match Score Component -->
+<div class="bg-surface-container-low/60 border border-outline-variant/80 p-4 rounded-xl flex flex-col items-end gap-1 min-w-[190px]">
+<div class="flex items-baseline gap-1.5">
+<span class="text-3xl font-extrabold text-primary tracking-tight">94%</span>
+<span class="font-mono text-[10px] uppercase tracking-wider text-outline font-semibold">Affinity</span>
+</div>
+<!-- Proportional Bar Breakdown -->
+<div class="w-full flex flex-col gap-1.5 mt-2">
+<div class="w-full bg-surface-container-high h-2 rounded-full overflow-hidden flex">
+<div class="bg-primary h-full" style="width: 42%" title="Skills Match: 0.22"></div>
+<div class="bg-secondary h-full" style="width: 32%" title="Interest Align: 0.18"></div>
+<div class="bg-tertiary h-full" style="width: 26%" title="Goal Match: 0.15"></div>
+</div>
+<div class="flex justify-between w-full font-mono text-[10px] text-outline pt-0.5">
+<span class="text-primary font-medium">Skills .22</span>
+<span class="text-secondary font-medium">Goals .18</span>
+<span class="text-tertiary font-medium">Time .15</span>
+</div>
+</div>
+</div>
+</div>
+<!-- Track & Record Dual Cards -->
+<div class="mt-6 grid grid-cols-1 md:grid-cols-2 gap-4">
+<div class="bg-surface-container-low/50 border border-outline-variant/80 p-4 rounded-xl flex items-center gap-3.5">
+<div class="w-10 h-10 rounded-lg bg-primary/10 border border-primary/20 flex items-center justify-center text-primary flex-shrink-0">
+<span class="material-symbols-outlined text-[22px]">workspace_premium</span>
+</div>
+<div>
+<div class="text-[11px] font-mono uppercase tracking-wider text-outline">Target Track</div>
+<div class="text-[14px] text-on-surface font-semibold mt-0.5">Best AI Innovation ($15k Prize)</div>
+</div>
+</div>
+<div class="bg-surface-container-low/50 border border-outline-variant/80 p-4 rounded-xl flex items-center gap-3.5">
+<div class="w-10 h-10 rounded-lg bg-tertiary/10 border border-tertiary/20 flex items-center justify-center text-tertiary flex-shrink-0">
+<span class="material-symbols-outlined text-[22px]">emoji_events</span>
+</div>
+<div>
+<div class="text-[11px] font-mono uppercase tracking-wider text-outline">Track Record</div>
+<div class="text-[14px] text-on-surface font-semibold mt-0.5">3x Hackathon Winner • 8 Shipped Apps</div>
+</div>
+</div>
+</div>
+<!-- Editorial Sprint Vision Blockquote -->
+<div class="mt-6">
+<span class="font-mono text-[11px] uppercase tracking-wider text-outline block mb-2">Sprint Vision</span>
+<blockquote class="bg-surface-container-low/40 border-l-2 border-primary pl-4 py-2 pr-3 rounded-r-xl text-[15px] leading-relaxed text-on-surface italic">
+                    “Building autonomous agent pipelines with multi-step reasoning. Looking for a high-velocity UI/UX designer and a backend engineer to crush the AI agent track. Let's assemble fast, spec in 2 hours, and ship clean.”
+                  </blockquote>
+</div>
+<!-- Verified Superpowers Tags -->
+<div class="mt-6">
+<span class="font-mono text-[11px] uppercase tracking-wider text-outline block mb-2.5">Verified Superpowers</span>
+<div class="flex flex-wrap gap-2">
+<span class="bg-surface-container-low border border-outline-variant text-on-surface font-mono text-[12px] px-3 py-1 rounded-md flex items-center gap-1.5">
+<span class="w-1.5 h-1.5 rounded-full bg-primary"></span>#PyTorch
+                    </span>
+<span class="bg-surface-container-low border border-outline-variant text-on-surface font-mono text-[12px] px-3 py-1 rounded-md flex items-center gap-1.5">
+<span class="w-1.5 h-1.5 rounded-full bg-secondary"></span>#LangChain
+                    </span>
+<span class="bg-surface-container-low border border-outline-variant text-on-surface font-mono text-[12px] px-3 py-1 rounded-md flex items-center gap-1.5">
+<span class="w-1.5 h-1.5 rounded-full bg-outline"></span>#Next.js
+                    </span>
+<span class="bg-surface-container-low border border-outline-variant text-on-surface font-mono text-[12px] px-3 py-1 rounded-md flex items-center gap-1.5">
+<span class="w-1.5 h-1.5 rounded-full bg-outline"></span>#FastAPI
+                    </span>
+<span class="bg-surface-container-low border border-outline-variant text-on-surface font-mono text-[12px] px-3 py-1 rounded-md flex items-center gap-1.5">
+<span class="w-1.5 h-1.5 rounded-full bg-tertiary"></span>#VectorDB
+                    </span>
+<span class="bg-tertiary-container/40 border border-tertiary/30 text-tertiary font-mono text-[12px] px-3 py-1 rounded-md flex items-center gap-1 font-semibold">
+<span class="material-symbols-outlined text-[14px]">military_tech</span>#HackathonWinner
+                    </span>
+</div>
+</div>
+<!-- Resume Peek & Code Highlights Section -->
+<div class="mt-6 p-4 rounded-xl bg-surface-container-low border border-outline-variant flex flex-wrap items-center justify-between gap-4">
+<div class="flex items-center gap-3">
+<div class="p-2.5 rounded-lg bg-surface-container-lowest border border-outline-variant text-primary flex items-center justify-center">
+<span class="material-symbols-outlined text-[22px]">description</span>
+</div>
+<div>
+<div class="text-[13px] text-on-surface font-semibold flex items-center gap-2">
+                        aarav_resume_2025.pdf
+                        <span class="bg-surface-container-highest/60 text-outline font-mono text-[10px] px-1.5 py-0.2 rounded">1.4 MB</span>
+</div>
+<div class="text-[12px] text-outline mt-0.5">Stanford AI Lab Intern • GitHub 2.8k Stars</div>
+</div>
+</div>
+<div class="flex items-center gap-2">
+<button class="px-3 py-1.5 rounded-lg bg-surface-container-lowest hover:bg-surface-container border border-outline-variant text-on-surface text-[12px] font-medium transition-colors flex items-center gap-1.5 shadow-xs">
+<span class="material-symbols-outlined text-[15px] text-outline">visibility</span>
+<span>Preview</span>
+</button>
+<button class="p-1.5 rounded-lg bg-surface-container-lowest hover:bg-surface-container border border-outline-variant text-outline hover:text-on-surface transition-colors shadow-xs" title="GitHub Repository">
+<span class="material-symbols-outlined text-[18px]">terminal</span>
+</button>
+</div>
+</div>
+<!-- Tactile Decision Action Bar -->
+<div class="mt-8 pt-6 border-t border-outline-variant/70 flex items-center justify-between gap-4 flex-wrap">
+<!-- Skip / Pass -->
+<button class="flex items-center gap-1.5 px-5 py-2.5 rounded-xl bg-surface-container-low hover:bg-surface-container border border-outline-variant text-on-surface text-[14px] font-medium transition-all shadow-xs active:scale-[0.98]">
+<span class="material-symbols-outlined text-[18px] text-outline">arrow_back</span>
+<span>Skip (Pass)</span>
+</button>
+<!-- Secondary Superbuild Action -->
+<button class="flex items-center gap-1.5 px-5 py-2.5 rounded-xl bg-tertiary-container hover:bg-tertiary-container/80 border border-tertiary/30 text-tertiary text-[14px] font-semibold transition-all shadow-xs active:scale-[0.98]">
+<span class="material-symbols-outlined text-[18px]">star</span>
+<span>Superbuild Pitch</span>
+</button>
+<!-- Primary Build CTA -->
+<button class="flex-1 max-w-[260px] flex items-center justify-center gap-2 px-6 py-2.5 rounded-xl bg-primary-container hover:bg-primary text-on-primary text-[14px] font-semibold transition-all shadow-sm active:scale-[0.98]">
+<span>Build with Aarav</span>
+<span class="material-symbols-outlined text-[18px]">arrow_forward</span>
+</button>
+</div>
+</div>
+</div>
+<!-- Carousel Pagination Status Indicator -->
+<div class="flex items-center justify-between px-2 text-outline font-mono text-[11px]">
+<span class="flex items-center gap-1.5">
+<kbd class="bg-surface-container border border-outline-variant px-1.5 py-0.5 rounded text-on-surface text-[10px]">←</kbd> Pass
+                <kbd class="bg-surface-container border border-outline-variant px-1.5 py-0.5 rounded text-on-surface text-[10px] ml-1.5">S</kbd> Superbuild
+                <kbd class="bg-surface-container border border-outline-variant px-1.5 py-0.5 rounded text-on-surface text-[10px] ml-1.5">→</kbd> Build
+              </span>
+<span>Candidate 1 of 42 • Next: Maya Lin (Design Lead)</span>
+</div>
+</div>
+<!-- Right Collaboration Rail (Col 9-12) -->
+<div class="lg:col-span-4 flex flex-col gap-6">
+<!-- 1. Recommended Squad Blueprint Card -->
+<div class="bg-surface-container-lowest border border-outline-variant rounded-2xl p-6 shadow-[0_2px_16px_rgba(0,0,0,0.02)]">
+<div class="flex items-center justify-between mb-3">
+<div class="flex items-center gap-2">
+<span class="material-symbols-outlined text-secondary text-[20px]">group_work</span>
+<h3 class="font-bold text-[15px] text-on-surface tracking-tight">Recommended Squad</h3>
+</div>
+<span class="bg-secondary-container text-secondary font-mono text-[11px] px-2 py-0.5 rounded-full font-bold border border-secondary/20">1 / 3 Filled</span>
+</div>
+<p class="text-[12px] text-outline leading-relaxed mb-4">
+                Optimal team structure mapped for <span class="text-on-surface font-medium">Best AI Innovation</span> track.
+              </p>
+<!-- Squad Slots -->
+<div class="flex flex-col gap-2.5">
+<!-- Slot 1: Filled by Aarav -->
+<div class="flex items-center justify-between bg-surface-container-low/60 border border-outline-variant/80 p-3 rounded-xl">
+<div class="flex items-center gap-3">
+<div class="w-7 h-7 rounded-lg bg-secondary/15 text-secondary flex items-center justify-center font-bold">
+<span class="material-symbols-outlined text-[16px]">check</span>
+</div>
+<div>
+<div class="text-[12px] font-semibold text-on-surface">Fullstack / Agent Dev</div>
+<div class="text-[11px] text-secondary">Aarav Sharma (Selected)</div>
+</div>
+</div>
+<span class="font-mono text-[10px] text-outline font-semibold">LOCKED</span>
+</div>
+<!-- Slot 2: Missing UI/UX Designer -->
+<div class="flex items-center justify-between bg-surface-container-lowest border border-dashed border-outline-variant p-3 rounded-xl hover:bg-surface-container-low transition-colors cursor-pointer group">
+<div class="flex items-center gap-3">
+<div class="w-7 h-7 rounded-lg bg-surface-container text-primary flex items-center justify-center">
+<span class="material-symbols-outlined text-[16px]">brush</span>
+</div>
+<div>
+<div class="text-[12px] font-semibold text-on-surface flex items-center gap-1.5">
+                        UI/UX Designer
+                        <span class="text-error font-mono text-[10px] font-semibold">NEEDED</span>
+</div>
+<div class="text-[11px] text-outline">Figma, Design Systems</div>
+</div>
+</div>
+<button class="text-outline group-hover:text-primary transition-colors">
+<span class="material-symbols-outlined text-[18px]">person_add</span>
+</button>
+</div>
+<!-- Slot 3: Missing Pitch Lead -->
+<div class="flex items-center justify-between bg-surface-container-lowest border border-dashed border-outline-variant p-3 rounded-xl hover:bg-surface-container-low transition-colors cursor-pointer group">
+<div class="flex items-center gap-3">
+<div class="w-7 h-7 rounded-lg bg-surface-container text-tertiary flex items-center justify-center">
+<span class="material-symbols-outlined text-[16px]">campaign</span>
+</div>
+<div>
+<div class="text-[12px] font-semibold text-on-surface flex items-center gap-1.5">
+                        Product / Pitch Lead
+                        <span class="text-error font-mono text-[10px] font-semibold">NEEDED</span>
+</div>
+<div class="text-[11px] text-outline">Deck Master, Demo Video</div>
+</div>
+</div>
+<button class="text-outline group-hover:text-tertiary transition-colors">
+<span class="material-symbols-outlined text-[18px]">person_add</span>
+</button>
+</div>
+</div>
+<!-- Synergy Projection Gauge -->
+<div class="mt-4 pt-3 border-t border-outline-variant/60 flex items-center justify-between">
+<div class="flex flex-col">
+<span class="font-mono text-[10px] text-outline uppercase tracking-wider">Synergy Projection</span>
+<span class="text-[13px] font-bold text-on-surface mt-0.5">Top 5% Execution Pod</span>
+<span class="text-[11px] text-secondary">Balanced Tech &amp; Design velocity</span>
+</div>
+<!-- Understated Circular Gauge -->
+<svg class="w-11 h-11" viewbox="0 0 36 36">
+<path class="text-surface-container" d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831" fill="none" stroke="currentColor" stroke-width="3"></path>
+<path class="text-secondary" d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831" fill="none" stroke="currentColor" stroke-dasharray="88, 100" stroke-linecap="round" stroke-width="3"></path>
+<text class="font-mono text-[10px] fill-current text-on-surface font-bold" text-anchor="middle" x="18" y="21">88%</text>
+</svg>
+</div>
+</div>
+<!-- 2. Inbound Match Requests Card -->
+<div class="bg-surface-container-lowest border border-outline-variant rounded-2xl p-6 shadow-[0_2px_16px_rgba(0,0,0,0.02)]">
+<div class="flex items-center justify-between mb-4">
+<div class="flex items-center gap-2">
+<span class="material-symbols-outlined text-primary text-[20px]">inbox</span>
+<h3 class="font-bold text-[15px] text-on-surface tracking-tight">Match Requests</h3>
+</div>
+<span class="bg-primary/10 text-primary font-mono text-[11px] px-2 py-0.5 rounded-full font-bold border border-primary/20">3 Inbound</span>
+</div>
+<div class="flex flex-col gap-3.5">
+<!-- Request 1: Elena -->
+<div class="bg-surface-container-low/40 border border-outline-variant/70 p-3.5 rounded-xl flex flex-col gap-2.5">
+<div class="flex items-center justify-between">
+<div class="flex items-center gap-2.5">
+<img class="w-9 h-9 rounded-lg object-cover ring-1 ring-outline-variant" data-alt="Portrait photo of Elena, a senior female systems architect with glasses, cool slate office background with subtle violet backlighting." src="https://lh3.googleusercontent.com/aida-public/AB6AXuDTQkcpXGh7d6JPGKMceXGtm_q4x5J0ms-B-sShmD4moP3PYTsweVgHtsnjXF3A3VpiD6cmIMGvnt7_sv_P793BC7fI6HeH_NRgJjXlT2WKeCRmOtaVSYEr51S3ZBU4SEoHY-Kb9M2UDMUsgH-JHU67pKigow0aHUhMmKS1Bj_ra74fsjjokJpILle1y6Mn69xmYMCwozV-iwXvAHGIAsPDleP-m3kf4AjdHMpVfKkzjX6SGKnSAk8C-w"/>
+<div>
+<div class="text-[13px] font-semibold text-on-surface flex items-center gap-1.5">
+                          Elena Rostova
+                          <span class="font-mono text-[10px] text-secondary font-medium">91% match</span>
+</div>
+<div class="text-[11px] text-outline">Rust &amp; Distributed Systems</div>
+</div>
+</div>
+<span class="font-mono text-[10px] text-outline">12m ago</span>
+</div>
+<p class="text-[12px] text-on-surface-variant italic leading-snug">
+                    “Saw your agent prompt runner. I can handle the low-latency vector cache.”
+                  </p>
+<div class="flex items-center gap-2 mt-0.5">
+<button class="flex-1 py-1.5 rounded-lg bg-primary-container hover:bg-primary text-on-primary text-[12px] font-semibold transition-colors flex items-center justify-center gap-1">
+<span class="material-symbols-outlined text-[14px]">handshake</span> Accept
+                    </button>
+<button class="px-3 py-1.5 rounded-lg bg-surface-container hover:bg-surface-container-high text-outline hover:text-on-surface text-[12px] font-medium transition-colors border border-outline-variant/60">
+                      Decline
+                    </button>
+</div>
+</div>
+<!-- Request 2: Marcus -->
+<div class="bg-surface-container-low/40 border border-outline-variant/70 p-3.5 rounded-xl flex flex-col gap-2.5">
+<div class="flex items-center justify-between">
+<div class="flex items-center gap-2.5">
+<img class="w-9 h-9 rounded-lg object-cover ring-1 ring-outline-variant" data-alt="Portrait headshot of Marcus, a digital product designer with sleek headphones and minimalist creative studio background, dark indigo tones." src="https://lh3.googleusercontent.com/aida-public/AB6AXuDQ-tZTZP90mqldxTXZ8Cui6ceVSJruOYaBQ1P0w3WMfkBMIyrFybJm-9VaWXRyNHJrQLEz0umWCAzeCtXCaXWQunHxpdjljzd36viIwr-0RJPmOYchyPnRQwgYnQ9xvmos3B_j0IDV1jk-i5HpxYsh1rgGl9uFTMatTbRjp1KPiLpI7ZoDgFb0qpAWHKKsAnOJQxZ0WXn1t4LFUllVJfI7qh3y1KMAqr2KgLXxV--Zk-QxkCTIqytRHQ"/>
+<div>
+<div class="text-[13px] font-semibold text-on-surface flex items-center gap-1.5">
+                          Marcus Vance
+                          <span class="font-mono text-[10px] text-secondary font-medium">89% match</span>
+</div>
+<div class="text-[11px] text-outline">Lead Product Designer • ex-Linear</div>
+</div>
+</div>
+<span class="font-mono text-[10px] text-outline">1h ago</span>
+</div>
+<p class="text-[12px] text-on-surface-variant italic leading-snug">
+                    “Ready to design the dashboard and slide deck tonight.”
+                  </p>
+<div class="flex items-center gap-2 mt-0.5">
+<button class="flex-1 py-1.5 rounded-lg bg-primary-container hover:bg-primary text-on-primary text-[12px] font-semibold transition-colors flex items-center justify-center gap-1">
+<span class="material-symbols-outlined text-[14px]">handshake</span> Accept
+                    </button>
+<button class="px-3 py-1.5 rounded-lg bg-surface-container hover:bg-surface-container-high text-outline hover:text-on-surface text-[12px] font-medium transition-colors border border-outline-variant/60">
+                      Decline
+                    </button>
+</div>
+</div>
+</div>
+</div>
+<!-- 3. Fast-Track Assembly Widget -->
+<div class="bg-surface-container-low border border-outline-variant rounded-2xl p-5 shadow-xs flex flex-col gap-3">
+<div class="flex items-center justify-between">
+<span class="font-mono text-[10px] text-outline uppercase tracking-wider">Fast-Track Assembly</span>
+<span class="font-mono text-[11px] text-secondary font-semibold">Looking for +1</span>
+</div>
+<div class="bg-surface-container-lowest border border-outline-variant/80 p-3.5 rounded-xl flex flex-col gap-2">
+<div class="flex items-center justify-between">
+<h4 class="font-bold text-[13px] text-on-surface">Project NeuroFlow</h4>
+<span class="bg-surface-container text-outline font-mono text-[10px] px-2 py-0.5 rounded border border-outline-variant">3/4 Members</span>
+</div>
+<p class="text-[12px] text-outline leading-snug">
+                  Building real-time neural EEG interface for WebGPU. Seeking Senior ML Engineer with PyTorch.
+                </p>
+<div class="flex items-center justify-between pt-1 border-t border-outline-variant/50">
+<div class="flex -space-x-1.5">
+<div class="w-6 h-6 rounded-full bg-primary/15 border-2 border-surface-container-lowest flex items-center justify-center text-[9px] text-primary font-bold">JD</div>
+<div class="w-6 h-6 rounded-full bg-secondary/15 border-2 border-surface-container-lowest flex items-center justify-center text-[9px] text-secondary font-bold">MK</div>
+<div class="w-6 h-6 rounded-full bg-tertiary/15 border-2 border-surface-container-lowest flex items-center justify-center text-[9px] text-tertiary font-bold">AL</div>
+</div>
+<button class="text-[12px] text-primary hover:text-primary-container flex items-center gap-1 font-semibold">
+                    Request to Join <span class="material-symbols-outlined text-[14px]">arrow_forward</span>
+</button>
+</div>
+</div>
+</div>
+</div>
+</div>
+</div>
+</div>
+<!-- Micro-interaction Keyboard Shortcuts -->
+<script>
+      document.addEventListener('keydown', (e) => {
+        if (e.key === 'ArrowRight') {
+          const buildBtn = document.querySelector('button:has(.material-symbols-outlined)');
+          if (buildBtn) {
+            buildBtn.classList.add('scale-95');
+            setTimeout(() => buildBtn.classList.remove('scale-95'), 120);
+          }
+        }
+      });
+    </script>
+</main>
+<!-- Editorial Warm Minimal Footer -->
+<footer class="w-full bg-surface-container-lowest border-t border-outline-variant py-8">
+<div class="max-w-[1560px] mx-auto px-6 flex flex-col md:flex-row items-center justify-between gap-4">
+<div class="flex items-center gap-3">
+<img alt="KRU Logo" class="h-5 w-auto object-contain opacity-60" src="https://lh3.googleusercontent.com/aida/AEtjO1XnC-X-T0sctIdGKoab-_kgbBF0kItYrkEOHkMcKS9vfjRRCS33lIpTu22NvD6eDg3KzcRQHc5V3Q6AgNo2PmDxBMewRnY9eTw4bw1ZjhGWKc9YnX7Ep3PxFuP8HLrglOT9WQ1qr3A8mndjPlvLAgtvEUY_hdOS-TpE_oAIBs3myw-b7DifCk0KgPnYMyddBtpN4tJ06c20cieAmLGJL7iKNKzWpwlrzqso7IftagcTbELdivBWasCtiok"/>
+<span class="text-[12px] text-outline">© 2025 KRU Protocol. Assembled with craft for elite builders.</span>
+</div>
+<div class="flex items-center gap-6 text-[12px] text-outline">
+<a class="hover:text-on-surface transition-colors" href="#">Hackathon Grid</a>
+<a class="hover:text-on-surface transition-colors" href="#">Matchmaking Logic</a>
+<a class="hover:text-on-surface transition-colors" href="#">API</a>
+<a class="hover:text-on-surface transition-colors" href="#">Changelog</a>
+</div>
+</div>
+</footer>
+</body></html>

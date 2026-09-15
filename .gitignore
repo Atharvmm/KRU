@@ -1,8 +1,6 @@
-.env
-bin/
-uploads/
-*.log
 .DS_Store
 .idea/
 .vscode/
+*.log
+.env
 coverage.out

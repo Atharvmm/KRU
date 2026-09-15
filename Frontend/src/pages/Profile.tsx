@@ -1,0 +1,320 @@
+import { useState } from "react";
+import { Link, useParams } from "react-router-dom";
+import { useQuery } from "@tanstack/react-query";
+import { FileText } from "lucide-react";
+import { BuilderCard } from "@/components/BuilderCard";
+import { Avatar } from "@/components/ui/Avatar";
+import { Button } from "@/components/ui/Button";
+import { Card, Empty, Spinner } from "@/components/ui/Card";
+import { Field, Input, Select, Textarea } from "@/components/ui/Field";
+import { catalogApi, profileApi, safetyApi } from "@/lib/endpoints";
+import { mediaUrl } from "@/lib/config";
+import { useAuth } from "@/hooks/useAuth";
+import { useToast } from "@/hooks/useToast";
+import { ApiError } from "@/lib/api";
+import type { ProfileUpdate } from "@/types/api";
+
+export function ProfilePage() {
+  const { profile, refreshProfile, logout } = useAuth();
+  const toast = useToast();
+  const skills = useQuery({ queryKey: ["catalog", "skills"], queryFn: async () => (await catalogApi.skills()).data });
+  const roles = useQuery({ queryKey: ["catalog", "roles"], queryFn: async () => (await catalogApi.roles()).data });
+  const interests = useQuery({
+    queryKey: ["catalog", "interests"],
+    queryFn: async () => (await catalogApi.interests()).data,
+  });
+  const blocks = useQuery({ queryKey: ["blocks"], queryFn: async () => (await safetyApi.blocks()).data });
+
+  const [headline, setHeadline] = useState(profile?.headline ?? "");
+  const [bio, setBio] = useState(profile?.bio ?? "");
+  const [city, setCity] = useState(profile?.location_city ?? "");
+  const [country, setCountry] = useState(profile?.location_country ?? "");
+  const [github, setGithub] = useState(profile?.github_url ?? "");
+  const [linkedin, setLinkedin] = useState(profile?.linkedin_url ?? "");
+  const [portfolio, setPortfolio] = useState(profile?.portfolio_url ?? "");
+  const [experience, setExperience] = useState(profile?.experience_level ?? "intermediate");
+  const [looking, setLooking] = useState(profile?.looking_for ?? "both");
+  const [intent, setIntent] = useState(profile?.project_intent ?? "want_project");
+  const [availability, setAvailability] = useState(profile?.availability ?? "available");
+  const [skillIds, setSkillIds] = useState<number[]>(profile?.skills?.map((s) => s.id) ?? []);
+  const [roleIds, setRoleIds] = useState<number[]>(profile?.roles?.map((r) => r.id) ?? []);
+  const [interestIds, setInterestIds] = useState<number[]>(profile?.interests?.map((i) => i.id) ?? []);
+  const [busy, setBusy] = useState(false);
+
+  if (!profile) return <Spinner />;
+
+  async function save() {
+    setBusy(true);
+    try {
+      const body: ProfileUpdate = {
+        headline,
+        bio,
+        location_city: city,
+        location_country: country,
+        github_url: github,
+        linkedin_url: linkedin,
+        portfolio_url: portfolio,
+        experience_level: experience as ProfileUpdate["experience_level"],
+        looking_for: looking as ProfileUpdate["looking_for"],
+        project_intent: intent as ProfileUpdate["project_intent"],
+        availability: availability as ProfileUpdate["availability"],
+        skills: skillIds.map((skill_id) => ({ skill_id })),
+        role_ids: roleIds,
+        interest_ids: interestIds,
+      };
+      await profileApi.update(body);
+      await refreshProfile();
+      toast("Profile saved", "ok");
+    } catch (e) {
+      toast(e instanceof ApiError ? e.message : "Could not save", "err");
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  async function onUpload(kind: "photo" | "resume", file?: File) {
+    if (!file) return;
+    try {
+      if (kind === "photo") await profileApi.uploadPhoto(file);
+      else await profileApi.uploadResume(file);
+      await refreshProfile();
+      toast(kind === "photo" ? "Photo updated" : "Resume uploaded", "ok");
+    } catch (e) {
+      toast(e instanceof ApiError ? e.message : kind === "photo" ? "Could not upload photo" : "Could not upload resume", "err");
+    }
+  }
+
+  return (
+    <div className="mx-auto grid max-w-5xl gap-6 px-4 py-8 sm:px-6 lg:grid-cols-[1fr_280px]">
+      <div className="space-y-6">
+        <div>
+          <h1 className="text-[22px] font-semibold">Your profile</h1>
+          <p className="text-[14px] text-muted">This is what other builders see when they swipe.</p>
+        </div>
+        <Card>
+          <BuilderCard card={profile} />
+        </Card>
+        <Card className="space-y-4">
+          <h2 className="text-[16px] font-semibold">Edit</h2>
+          <Field label="Headline">
+            <Input value={headline} onChange={(e) => setHeadline(e.target.value)} />
+          </Field>
+          <Field label="Bio">
+            <Textarea value={bio} onChange={(e) => setBio(e.target.value)} />
+          </Field>
+          <div className="grid gap-3 sm:grid-cols-2">
+            <Field label="City">
+              <Input value={city} onChange={(e) => setCity(e.target.value)} />
+            </Field>
+            <Field label="Country">
+              <Input value={country} onChange={(e) => setCountry(e.target.value)} />
+            </Field>
+          </div>
+          <div className="grid gap-3 sm:grid-cols-3">
+            <Field label="Experience">
+              <Select value={experience} onChange={(e) => setExperience(e.target.value)}>
+                <option value="beginner">Beginner</option>
+                <option value="intermediate">Intermediate</option>
+                <option value="advanced">Advanced</option>
+                <option value="expert">Expert</option>
+              </Select>
+            </Field>
+            <Field label="Looking for">
+              <Select value={looking} onChange={(e) => setLooking(e.target.value)}>
+                <option value="project">Projects</option>
+                <option value="hackathon">Hackathons</option>
+                <option value="both">Both</option>
+              </Select>
+            </Field>
+            <Field label="Intent">
+              <Select value={intent} onChange={(e) => setIntent(e.target.value)}>
+                <option value="want_project">Want a project</option>
+                <option value="have_project">Have a project</option>
+                <option value="both">Both</option>
+              </Select>
+            </Field>
+          </div>
+          <Field label="Availability">
+            <Select value={availability} onChange={(e) => setAvailability(e.target.value)}>
+              <option value="available">Open to teaming up</option>
+              <option value="busy">Busy</option>
+              <option value="unavailable">Unavailable</option>
+            </Select>
+          </Field>
+          <Field label="GitHub">
+            <Input value={github} onChange={(e) => setGithub(e.target.value)} />
+          </Field>
+          <Field label="LinkedIn">
+            <Input value={linkedin} onChange={(e) => setLinkedin(e.target.value)} />
+          </Field>
+          <Field label="Portfolio">
+            <Input value={portfolio} onChange={(e) => setPortfolio(e.target.value)} />
+          </Field>
+          <Pills label="Roles" items={roles.data ?? []} selected={roleIds} onChange={setRoleIds} />
+          <Pills label="Skills" items={skills.data ?? []} selected={skillIds} onChange={setSkillIds} />
+          <Pills label="Interests" items={interests.data ?? []} selected={interestIds} onChange={setInterestIds} />
+          <div className="grid gap-4 sm:grid-cols-2">
+            <Field label="Photo" hint={profile.avatar_url ? "Current photo below — choose a file to replace it." : "JPG, PNG, or WebP."}>
+              <div className="flex items-center gap-3">
+                <Avatar src={profile.avatar_url} name={profile.full_name} size="lg" />
+                <div className="min-w-0 flex-1 space-y-1.5">
+                  <input
+                    type="file"
+                    accept="image/jpeg,image/png,image/webp"
+                    onChange={(e) => {
+                      void onUpload("photo", e.target.files?.[0]);
+                      e.target.value = "";
+                    }}
+                  />
+                  {profile.avatar_url ? (
+                    <p className="truncate text-[12px] text-muted">Uploaded</p>
+                  ) : (
+                    <p className="text-[12px] text-muted">No photo yet</p>
+                  )}
+                </div>
+              </div>
+            </Field>
+            <Field label="Resume PDF" hint={profile.resume_url ? "Current resume linked below — choose a file to replace it." : "PDF only."}>
+              <div className="space-y-2">
+                {profile.resume_url ? (
+                  <a
+                    href={mediaUrl(profile.resume_url)}
+                    target="_blank"
+                    rel="noreferrer"
+                    className="inline-flex items-center gap-1.5 rounded-lg border border-line bg-surface px-3 py-2 text-[12px] font-medium hover:bg-inset"
+                  >
+                    <FileText size={14} />
+                    View current resume
+                  </a>
+                ) : (
+                  <p className="text-[12px] text-muted">No resume yet</p>
+                )}
+                <input
+                  type="file"
+                  accept="application/pdf"
+                  onChange={(e) => {
+                    void onUpload("resume", e.target.files?.[0]);
+                    e.target.value = "";
+                  }}
+                />
+              </div>
+            </Field>
+          </div>
+          <Button onClick={save} disabled={busy}>
+            {busy ? "Saving…" : "Save changes"}
+          </Button>
+        </Card>
+      </div>
+      <aside className="space-y-4">
+        <Card>
+          <h3 className="text-[13px] font-semibold">On KRU</h3>
+          <dl className="mt-3 space-y-2 text-[13px]">
+            <div className="flex justify-between">
+              <dt className="text-muted">Hackathons joined</dt>
+              <dd className="font-semibold">{profile.stats.hackathons_joined}</dd>
+            </div>
+            <div className="flex justify-between">
+              <dt className="text-muted">Projects committed</dt>
+              <dd className="font-semibold">{profile.stats.projects_committed}</dd>
+            </div>
+            <div className="flex justify-between">
+              <dt className="text-muted">Matches</dt>
+              <dd className="font-semibold">{profile.stats.matches_total}</dd>
+            </div>
+            <div className="flex justify-between">
+              <dt className="text-muted">Teams</dt>
+              <dd className="font-semibold">{profile.stats.teams_formed}</dd>
+            </div>
+          </dl>
+        </Card>
+        <Card>
+          <Link to="/settings" className="text-[13px] font-semibold text-primary">
+            Account settings →
+          </Link>
+          {blocks.data?.length ? (
+            <div className="mt-3">
+              <div className="text-[12px] font-semibold">Blocked</div>
+              {blocks.data.map((b) => (
+                <div key={b.user_id} className="mt-1 flex items-center justify-between text-[12px]">
+                  <span>{b.full_name}</span>
+                  <button className="text-primary" onClick={() => safetyApi.unblock(b.user_id).then(refreshProfile)}>
+                    Unblock
+                  </button>
+                </div>
+              ))}
+            </div>
+          ) : null}
+          <Button className="mt-4 w-full" variant="secondary" onClick={() => logout()}>
+            Log out
+          </Button>
+        </Card>
+      </aside>
+    </div>
+  );
+}
+
+function Pills({
+  label,
+  items,
+  selected,
+  onChange,
+}: {
+  label: string;
+  items: { id: number; name: string }[];
+  selected: number[];
+  onChange: (ids: number[]) => void;
+}) {
+  return (
+    <div>
+      <div className="mb-2 text-[12px] font-semibold">{label}</div>
+      <div className="flex flex-wrap gap-1.5">
+        {items.map((i) => {
+          const on = selected.includes(i.id);
+          return (
+            <button
+              key={i.id}
+              type="button"
+              onClick={() => onChange(on ? selected.filter((x) => x !== i.id) : [...selected, i.id])}
+              className={`rounded-full border px-2.5 py-0.5 font-mono text-[11px] ${on ? "border-primary/30 bg-primary/10 text-primary" : "border-line text-muted"}`}
+            >
+              {i.name}
+            </button>
+          );
+        })}
+      </div>
+    </div>
+  );
+}
+
+export function PublicProfilePage() {
+  const { userId } = useParams();
+  const id = Number(userId);
+  const { profile } = useAuth();
+  const q = useQuery({ queryKey: ["card", id], queryFn: async () => (await profileApi.card(id)).data, enabled: !!id });
+  const toast = useToast();
+  if (q.isLoading) return <Spinner />;
+  if (!q.data) return <Empty title="Profile not found" />;
+  return (
+    <div className="mx-auto max-w-3xl px-4 py-8">
+      <Card className="p-6 sm:p-10">
+        <BuilderCard card={q.data} />
+        {profile?.user_id !== id ? (
+          <Button
+            className="mt-6"
+            variant="danger"
+            onClick={async () => {
+              try {
+                await safetyApi.block(id);
+                toast("User blocked. They won’t appear in your deck.", "ok");
+              } catch (e) {
+                toast(e instanceof ApiError ? e.message : "Could not block", "err");
+              }
+            }}
+          >
+            Block this person
+          </Button>
+        ) : null}
+      </Card>
+    </div>
+  );
+}

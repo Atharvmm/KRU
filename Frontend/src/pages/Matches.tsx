@@ -1,0 +1,194 @@
+import { useState } from "react";
+import { Link, useNavigate } from "react-router-dom";
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { BuilderCard } from "@/components/BuilderCard";
+import { Button } from "@/components/ui/Button";
+import { Card, Empty, Spinner } from "@/components/ui/Card";
+import { Avatar } from "@/components/ui/Avatar";
+import { matchApi } from "@/lib/endpoints";
+import { relativeTime } from "@/lib/format";
+import { useToast } from "@/hooks/useToast";
+import { ApiError } from "@/lib/api";
+import { cn } from "@/lib/cn";
+
+export function MatchesPage() {
+  const [tab, setTab] = useState<"incoming" | "matched">("incoming");
+  const [mode, setMode] = useState("");
+  const incoming = useQuery({
+    queryKey: ["requests", "incoming", mode],
+    queryFn: async () => (await matchApi.incoming(mode || undefined)).data,
+  });
+  const matches = useQuery({
+    queryKey: ["matches", mode],
+    queryFn: async () => (await matchApi.list(mode || undefined)).data,
+  });
+
+  return (
+    <div className="px-4 py-8 sm:px-6">
+      <h1 className="text-[22px] font-semibold tracking-tight">Matches</h1>
+      <p className="mt-1 max-w-xl text-[14px] text-muted">
+        People who built with you appear here first. Accept to open chat. Mutual matches live in the second tab.
+      </p>
+      <div className="mt-5 flex flex-wrap gap-2">
+        {["", "project", "hackathon"].map((m) => (
+          <button
+            key={m || "all"}
+            onClick={() => setMode(m)}
+            className={cn(
+              "rounded-full border px-3 py-1 text-[12px] font-medium",
+              mode === m ? "border-primary/30 bg-primary/10 text-primary" : "border-line text-muted",
+            )}
+          >
+            {m === "" ? "All" : m === "project" ? "Projects" : "Hackathons"}
+          </button>
+        ))}
+      </div>
+      <div className="mt-4 flex gap-1 rounded-xl border border-line bg-inset p-1 w-fit">
+        <button
+          className={cn("rounded-lg px-4 py-1.5 text-[13px] font-medium", tab === "incoming" ? "bg-surface shadow-sm" : "text-muted")}
+          onClick={() => setTab("incoming")}
+        >
+          Requests ({incoming.data?.length ?? 0})
+        </button>
+        <button
+          className={cn("rounded-lg px-4 py-1.5 text-[13px] font-medium", tab === "matched" ? "bg-surface shadow-sm" : "text-muted")}
+          onClick={() => setTab("matched")}
+        >
+          Mutual ({matches.data?.length ?? 0})
+        </button>
+      </div>
+
+      <div className="mt-6">
+        {tab === "incoming" ? (
+          incoming.isLoading ? (
+            <Spinner />
+          ) : !incoming.data?.length ? (
+            <Empty title="No incoming builds" body="When someone likes you, you can review their card, resume, and note here." />
+          ) : (
+            <div className="grid gap-6 lg:grid-cols-2">
+              {incoming.data.map((r) => (
+                <IncomingCard key={r.swipe_id} swipeId={r.swipe_id} note={r.note} created={r.created_at} score={r.compatibility_score} from={r.from} mode={r.mode} />
+              ))}
+            </div>
+          )
+        ) : matches.isLoading ? (
+          <Spinner />
+        ) : !matches.data?.length ? (
+          <Empty title="No mutual matches yet" body="Accept a request or wait for someone to build back." />
+        ) : (
+          <div className="flex flex-col gap-3">
+            {matches.data.map((m) => (
+              <Card key={m.id} className="flex flex-wrap items-center justify-between gap-3 p-4">
+                <div className="flex items-center gap-3">
+                  <Avatar src={m.other.avatar_url} name={m.other.full_name} />
+                  <div>
+                    <Link to={`/people/${m.other.user_id}`} className="font-semibold hover:text-primary">
+                      {m.other.full_name}
+                    </Link>
+                    <div className="text-[12px] text-muted">
+                      {m.mode} · {Math.round(m.compatibility_score)}% · {m.my_commitment || "not committed"}
+                    </div>
+                  </div>
+                </div>
+                <div className="flex gap-2">
+                  {m.conversation_id ? (
+                    <Link to={`/chat/${m.conversation_id}`}>
+                      <Button size="sm">Open chat</Button>
+                    </Link>
+                  ) : null}
+                  {m.my_commitment !== "committed" ? (
+                    <CommitButtons matchId={m.id} />
+                  ) : (
+                    <span className="text-[12px] font-medium text-sage-deep">Committed</span>
+                  )}
+                </div>
+              </Card>
+            ))}
+          </div>
+        )}
+      </div>
+    </div>
+  );
+}
+
+function IncomingCard({
+  swipeId,
+  note,
+  created,
+  score,
+  from,
+  mode,
+}: {
+  swipeId: number;
+  note?: string;
+  created: string;
+  score: number;
+  from: import("@/types/api").ProfileCard;
+  mode: string;
+}) {
+  const qc = useQueryClient();
+  const toast = useToast();
+  const nav = useNavigate();
+  const accept = useMutation({
+    mutationFn: () => matchApi.accept(swipeId),
+    onSuccess: (res) => {
+      qc.invalidateQueries({ queryKey: ["requests"] });
+      qc.invalidateQueries({ queryKey: ["matches"] });
+      qc.invalidateQueries({ queryKey: ["chat"] });
+      toast("Matched — opening chat", "ok");
+      const cid = res.data.match?.conversation_id;
+      if (cid) nav(`/chat/${cid}`);
+    },
+    onError: (e) => toast(e instanceof ApiError ? e.message : "Could not accept", "err"),
+  });
+  const reject = useMutation({
+    mutationFn: () => matchApi.reject(swipeId),
+    onSuccess: () => {
+      qc.invalidateQueries({ queryKey: ["requests"] });
+      toast("Request declined");
+    },
+  });
+  return (
+    <Card className="p-6">
+      <div className="mb-3 flex items-center justify-between text-[12px] text-muted">
+        <span className="capitalize">{mode}</span>
+        <span>{relativeTime(created)}</span>
+      </div>
+      <BuilderCard card={from} score={score} compact />
+      {note ? <p className="mt-4 rounded-xl bg-inset p-3 text-[13px] italic">“{note}”</p> : null}
+      <div className="mt-5 flex gap-2">
+        <Button className="flex-1" onClick={() => accept.mutate()} disabled={accept.isPending}>
+          Match
+        </Button>
+        <Button variant="secondary" onClick={() => reject.mutate()} disabled={reject.isPending}>
+          Pass
+        </Button>
+      </div>
+    </Card>
+  );
+}
+
+function CommitButtons({ matchId }: { matchId: number }) {
+  const qc = useQueryClient();
+  const toast = useToast();
+  async function decide(decision: "commit" | "decline") {
+    try {
+      await matchApi.commit(matchId, { decision });
+      qc.invalidateQueries({ queryKey: ["matches"] });
+      qc.invalidateQueries({ queryKey: ["profile"] });
+      toast(decision === "commit" ? "Commitment saved on your profile" : "Declined quietly", "ok");
+    } catch (e) {
+      toast(e instanceof ApiError ? e.message : "Could not update", "err");
+    }
+  }
+  return (
+    <>
+      <Button size="sm" variant="secondary" onClick={() => decide("commit")}>
+        Commit
+      </Button>
+      <Button size="sm" variant="ghost" onClick={() => decide("decline")}>
+        Decline
+      </Button>
+    </>
+  );
+}

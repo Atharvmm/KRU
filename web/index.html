@@ -1,0 +1,146 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>KRU — dev console</title>
+<style>
+  :root { color-scheme: light dark; font-family: -apple-system, system-ui, sans-serif; }
+  body { margin: 0; padding: 24px; max-width: 980px; margin-inline: auto; line-height: 1.4; }
+  h1 { font-size: 20px; margin: 0 0 4px; } h2 { font-size: 15px; margin: 24px 0 8px; }
+  .row { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; margin: 6px 0; }
+  input, textarea, select { padding: 8px 10px; border-radius: 8px; border: 1px solid #8884; font: inherit; min-width: 220px; }
+  button { padding: 8px 12px; border-radius: 8px; border: 1px solid #8886; background: #4f46e5; color: #fff; cursor: pointer; font: inherit; }
+  button.alt { background: transparent; color: inherit; }
+  pre { background: #8881; padding: 12px; border-radius: 8px; overflow: auto; max-height: 320px; font-size: 12px; }
+  .muted { opacity: .7; font-size: 13px; }
+  .pill { padding: 2px 8px; border-radius: 999px; background: #8882; font-size: 12px; }
+  #log div { padding: 4px 0; border-bottom: 1px solid #8882; font-size: 13px; }
+</style>
+</head>
+<body>
+<h1>KRU dev console</h1>
+<div class="muted">Minimal client to exercise auth (email + OAuth), the REST API and the WebSocket chat. Served by the API at <code>/app/</code>.</div>
+
+<h2>1. Auth</h2>
+<div class="row">
+  <span id="providers" class="muted">OAuth providers: loading…</span>
+</div>
+<div class="row">
+  <input id="email" placeholder="email" value="" />
+  <input id="password" placeholder="password" type="password" value="" />
+  <input id="name" placeholder="full name (register only)" />
+  <button onclick="register()">Register</button>
+  <button onclick="login()">Login</button>
+  <button class="alt" onclick="logout()">Logout</button>
+</div>
+<div class="row"><span class="pill" id="who">not signed in</span></div>
+
+<h2>2. Call any endpoint</h2>
+<div class="row">
+  <select id="method"><option>GET</option><option>POST</option><option>PUT</option><option>PATCH</option><option>DELETE</option></select>
+  <input id="path" style="min-width:420px" value="/api/v1/profile/me" />
+  <button onclick="call()">Send</button>
+</div>
+<textarea id="body" rows="4" style="width:100%" placeholder='{"json":"body"}'></textarea>
+<pre id="out">—</pre>
+
+<h2>3. WebSocket chat</h2>
+<div class="row">
+  <button onclick="connectWS()">Connect</button>
+  <button class="alt" onclick="ws && ws.close()">Disconnect</button>
+  <span class="pill" id="wsstate">disconnected</span>
+</div>
+<div class="row">
+  <input id="conv" placeholder="conversation_id" style="min-width:140px" />
+  <input id="msg" placeholder="message" style="min-width:380px" onkeydown="if(event.key==='Enter')sendWS()" />
+  <button onclick="sendWS()">Send</button>
+</div>
+<div id="log"></div>
+
+<script>
+const API = location.origin;
+let ws = null;
+const $ = id => document.getElementById(id);
+const tokens = {
+  get access() { return localStorage.getItem('kru_access'); },
+  get refresh() { return localStorage.getItem('kru_refresh'); },
+  set(a, r) { localStorage.setItem('kru_access', a); if (r) localStorage.setItem('kru_refresh', r); },
+  clear() { localStorage.removeItem('kru_access'); localStorage.removeItem('kru_refresh'); }
+};
+
+// OAuth callback: tokens arrive in the URL fragment (#/auth/callback?access_token=...&refresh_token=...)
+(function handleOAuthCallback() {
+  const h = location.hash || '';
+  const q = h.includes('?') ? h.slice(h.indexOf('?') + 1) : (h.startsWith('#access_token') ? h.slice(1) : '');
+  if (!q) return;
+  const p = new URLSearchParams(q);
+  if (p.get('access_token')) {
+    tokens.set(p.get('access_token'), p.get('refresh_token'));
+    history.replaceState(null, '', location.pathname);
+    show({ oauth: 'login ok', is_new_user: p.get('is_new_user') === '1' });
+  }
+})();
+
+async function api(method, path, body) {
+  const res = await fetch(API + path, {
+    method, headers: { 'Content-Type': 'application/json', ...(tokens.access ? { Authorization: 'Bearer ' + tokens.access } : {}) },
+    body: body ? JSON.stringify(body) : undefined
+  });
+  const text = await res.text();
+  let data; try { data = JSON.parse(text); } catch { data = text; }
+  return { status: res.status, data };
+}
+function show(x) { $('out').textContent = typeof x === 'string' ? x : JSON.stringify(x, null, 2); }
+
+async function register() {
+  const r = await api('POST', '/api/v1/auth/register', { email: $('email').value, password: $('password').value, full_name: $('name').value });
+  if (r.data?.data?.tokens) tokens.set(r.data.data.tokens.access_token, r.data.data.tokens.refresh_token);
+  show(r); me();
+}
+async function login() {
+  const r = await api('POST', '/api/v1/auth/login', { email: $('email').value, password: $('password').value });
+  if (r.data?.data?.tokens) tokens.set(r.data.data.tokens.access_token, r.data.data.tokens.refresh_token);
+  show(r); me();
+}
+async function logout() { await api('POST', '/api/v1/auth/logout', { refresh_token: tokens.refresh }); tokens.clear(); me(); show('logged out'); }
+async function me() {
+  if (!tokens.access) { $('who').textContent = 'not signed in'; return; }
+  const r = await api('GET', '/api/v1/auth/me');
+  $('who').textContent = r.status === 200 ? `signed in as ${r.data.data.full_name} (#${r.data.data.id}, ${r.data.data.email})` : 'token invalid/expired';
+}
+async function call() {
+  let body = null;
+  if ($('body').value.trim()) { try { body = JSON.parse($('body').value); } catch (e) { return show('body is not valid JSON: ' + e.message); } }
+  show(await api($('method').value, $('path').value, body));
+}
+async function loadProviders() {
+  const r = await api('GET', '/api/v1/auth/oauth/providers');
+  const list = r.data?.data?.providers || [];
+  $('providers').innerHTML = list.length
+    ? 'OAuth: ' + list.map(p => `<a href="${API}/api/v1/auth/oauth/${p}/start"><button type="button">Continue with ${p}</button></a>`).join(' ')
+    : 'OAuth: no providers configured (set GOOGLE_/GITHUB_ client id+secret in .env)';
+}
+
+function logLine(s) { const d = document.createElement('div'); d.textContent = s; $('log').prepend(d); }
+function connectWS() {
+  if (!tokens.access) return show('login first');
+  const proto = location.protocol === 'https:' ? 'wss' : 'ws';
+  ws = new WebSocket(`${proto}://${location.host}/api/v1/chat/ws?token=${encodeURIComponent(tokens.access)}`);
+  ws.onopen = () => { $('wsstate').textContent = 'connected'; };
+  ws.onclose = () => { $('wsstate').textContent = 'disconnected'; };
+  ws.onmessage = ev => {
+    const e = JSON.parse(ev.data);
+    if (e.type === 'message') logLine(`[conv ${e.conversation_id}] ${e.message.sender_name || 'system'}: ${e.message.body}`);
+    else logLine(`[${e.type}] ${JSON.stringify(e)}`);
+  };
+}
+function sendWS() {
+  if (!ws || ws.readyState !== 1) return show('websocket not connected');
+  ws.send(JSON.stringify({ type: 'send', conversation_id: Number($('conv').value), body: $('msg').value }));
+  $('msg').value = '';
+}
+loadProviders(); me();
+</script>
+</body>
+</html>

@@ -44,7 +44,7 @@ export function AppShell() {
   return (
     <ChatSocketProvider enabled={isAuthed}>
     <div className="grain min-h-screen bg-canvas text-ink">
-      <header className="sticky top-0 z-50 border-b border-line/70 bg-[#fbf8f2]/90 backdrop-blur-md">
+      <header className="sticky top-0 z-50 border-b border-line/70 bg-canvas/90 backdrop-blur-md">
         <div className="mx-auto flex h-16 max-w-[1560px] items-center justify-between gap-4 px-4 sm:px-6">
           <div className="flex min-w-0 items-center gap-6">
             <Logo />
@@ -58,13 +58,13 @@ export function AppShell() {
                     className={cn(
                       "flex items-center gap-1.5 rounded-lg px-3.5 py-1.5 text-[13px] font-medium transition",
                       active
-                        ? "border border-black/5 bg-surface text-primary shadow-sm"
+                        ? "border border-ring/40 bg-surface text-primary-deep shadow-sm"
                         : "text-muted hover:bg-line/40 hover:text-ink",
                     )}
                   >
                     {l.label}
                     {l.to === "/matches" && incoming > 0 ? (
-                      <span className="rounded-full bg-primary/10 px-1.5 font-mono text-[11px] font-semibold text-primary">
+                      <span className="rounded-full bg-primary-soft px-1.5 font-mono text-[11px] font-semibold text-primary-deep">
                         {incoming}
                       </span>
                     ) : null}
@@ -118,7 +118,7 @@ export function AppShell() {
             >
               <Avatar src={profile?.avatar_url} name={profile?.full_name} size="sm" className="rounded-full" />
               {profile?.is_pro ? (
-                <span className="hidden rounded bg-primary/10 px-2 py-0.5 font-mono text-[11px] font-semibold text-primary sm:inline">
+                <span className="hidden rounded bg-primary-soft px-2 py-0.5 font-mono text-[11px] font-semibold text-primary-deep sm:inline">
                   PRO
                 </span>
               ) : null}
@@ -131,7 +131,7 @@ export function AppShell() {
         <Outlet />
       </main>
 
-      <nav className="fixed bottom-0 left-0 right-0 z-50 border-t border-line bg-[#fbf8f2]/95 backdrop-blur xl:hidden">
+      <nav className="fixed bottom-0 left-0 right-0 z-50 border-t border-line bg-canvas/95 backdrop-blur xl:hidden">
         <div className="mx-auto grid max-w-xl grid-cols-5 px-2 py-1">
           {links.slice(0, 5).map((l) => {
             const Icon = l.icon;
@@ -142,7 +142,7 @@ export function AppShell() {
                 to={l.to}
                 className={cn(
                   "flex min-h-11 flex-col items-center justify-center gap-0.5 text-[10px] font-medium",
-                  active ? "text-primary" : "text-muted",
+                  active ? "text-primary-deep" : "text-muted",
                 )}
               >
                 <Icon size={20} />

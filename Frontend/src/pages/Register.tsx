@@ -77,7 +77,7 @@ export function RegisterPage() {
         ) : null}
         <p className="text-center text-[13px] text-muted">
           Already have an account?{" "}
-          <Link to="/login" className="font-semibold text-primary">
+          <Link to="/login" className="font-semibold text-primary-deep">
             Sign in
           </Link>
         </p>

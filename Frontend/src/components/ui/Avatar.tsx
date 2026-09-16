@@ -27,7 +27,9 @@ export function Avatar({
       {url ? (
         <img src={url} alt={name ?? ""} className="h-full w-full object-cover" />
       ) : (
-        <div className="flex h-full w-full items-center justify-center font-semibold text-primary">{initials(name)}</div>
+        <div className="flex h-full w-full items-center justify-center bg-avatar-you font-semibold text-on-primary">
+          {initials(name)}
+        </div>
       )}
     </div>
   );

@@ -249,7 +249,7 @@ export function DiscoverPage() {
           <Card>
             <div className="mb-4 flex items-center justify-between">
               <h3 className="text-[15px] font-bold">Match requests</h3>
-              <span className="rounded-full border border-primary/20 bg-primary/10 px-2 py-0.5 font-mono text-[11px] font-bold text-primary">
+              <span className="rounded-full border border-ring/40 bg-primary-soft px-2 py-0.5 font-mono text-[11px] font-bold text-primary-deep">
                 {incomingQ.data?.length ?? 0} inbound
               </span>
             </div>
@@ -277,7 +277,7 @@ export function DiscoverPage() {
                     </div>
                   </div>
                 ))}
-                <Link to="/matches" className="text-[12px] font-semibold text-primary">
+                <Link to="/matches" className="text-[12px] font-semibold text-primary-deep">
                   Open Matches →
                 </Link>
               </div>
@@ -453,7 +453,7 @@ function Multi({
             key={i.id}
             type="button"
             onClick={() => onToggle(i.id)}
-            className={`rounded-full border px-2.5 py-0.5 font-mono text-[11px] ${selected.includes(i.id) ? "border-primary/30 bg-primary/10 text-primary" : "border-line text-muted"}`}
+            className={`rounded-full border px-2.5 py-0.5 font-mono text-[11px] ${selected.includes(i.id) ? "border-ring bg-primary-soft text-primary-deep" : "border-line text-muted"}`}
           >
             {i.name}
           </button>

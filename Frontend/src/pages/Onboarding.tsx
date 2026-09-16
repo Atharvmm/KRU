@@ -252,7 +252,7 @@ function TagPicker({
               onClick={() => toggle(i.id)}
               className={cn(
                 "rounded-full border px-3 py-1 font-mono text-[12px]",
-                on ? "border-primary/30 bg-primary/10 text-primary" : "border-line bg-inset text-muted",
+                on ? "border-ring bg-primary-soft text-primary-deep" : "border-line bg-inset text-muted",
               )}
             >
               {i.name}

@@ -36,7 +36,7 @@ export function ForgotPasswordPage() {
         {dev ? (
           <p className="rounded-lg bg-inset px-3 py-2 font-mono text-[12px] text-muted">
             Dev token: {dev}. Use it on the{" "}
-            <Link className="text-primary" to={`/reset-password?token=${encodeURIComponent(dev)}`}>
+            <Link className="text-primary-deep" to={`/reset-password?token=${encodeURIComponent(dev)}`}>
               reset page
             </Link>
             .
@@ -48,7 +48,7 @@ export function ForgotPasswordPage() {
         <Button type="submit" disabled={busy}>
           {busy ? "Sending…" : "Send reset link"}
         </Button>
-        <Link to="/login" className="text-center text-[13px] text-primary">
+        <Link to="/login" className="text-center text-[13px] text-primary-deep">
           Back to sign in
         </Link>
       </form>

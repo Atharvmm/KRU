@@ -17,17 +17,17 @@ function ScoreBar({ breakdown, score }: { breakdown?: ScoreBreakdown; score?: nu
   return (
     <div className="min-w-[170px] rounded-xl border border-line bg-inset/60 p-4">
       <div className="flex items-baseline gap-1.5">
-        <span className="text-3xl font-extrabold tracking-tight text-primary">{Math.round(score)}%</span>
+        <span className="text-3xl font-extrabold tracking-tight text-primary-deep">{Math.round(score)}%</span>
         <span className="font-mono text-[10px] font-semibold uppercase tracking-wider text-faint">Affinity</span>
       </div>
       <div className="mt-2 h-2 w-full overflow-hidden rounded-full bg-line flex">
-        <div className="h-full bg-primary" style={{ width: `${(skills / total) * 100}%` }} />
-        <div className="h-full bg-sage" style={{ width: `${(goals / total) * 100}%` }} />
+        <div className="h-full bg-primary-deep" style={{ width: `${(skills / total) * 100}%` }} />
+        <div className="h-full bg-primary" style={{ width: `${(goals / total) * 100}%` }} />
         <div className="h-full bg-amber" style={{ width: `${(time / total) * 100}%` }} />
       </div>
       <div className="mt-1.5 flex justify-between font-mono text-[10px] text-faint">
-        <span className="text-primary">Skills</span>
-        <span className="text-sage-deep">Goals</span>
+        <span className="text-primary-deep">Skills</span>
+        <span className="text-primary-deep">Goals</span>
         <span className="text-amber-deep">Fit</span>
       </div>
     </div>
@@ -55,11 +55,11 @@ export function BuilderCard({
           <Avatar src={card.avatar_url} name={card.full_name} size={compact ? "lg" : "xl"} />
           <div>
             <div className="flex flex-wrap items-center gap-2">
-              <Link to={`/people/${card.user_id}`} className="text-2xl font-bold tracking-tight text-ink hover:text-primary">
+              <Link to={`/people/${card.user_id}`} className="text-2xl font-bold tracking-tight text-ink hover:text-primary-deep">
                 {card.full_name}
               </Link>
               {card.is_pro ? (
-                <span className="rounded font-mono text-[11px] font-semibold text-primary bg-primary/10 border border-primary/20 px-2 py-0.5">
+                <span className="rounded font-mono text-[11px] font-semibold text-primary-deep bg-primary-soft border border-primary/25 px-2 py-0.5">
                   PRO
                 </span>
               ) : null}
@@ -82,7 +82,7 @@ export function BuilderCard({
       </div>
 
       {card.bio ? (
-        <blockquote className="rounded-r-xl border-l-2 border-primary bg-inset/40 py-2 pl-4 pr-3 text-[15px] italic leading-relaxed text-ink">
+        <blockquote className="hand-note rounded-r-xl border-l-2 border-primary-deep bg-amber-soft/60 py-2 pl-4 pr-3 text-[15px] leading-relaxed text-ink">
           {card.bio}
         </blockquote>
       ) : null}

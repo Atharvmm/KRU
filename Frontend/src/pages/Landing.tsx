@@ -17,10 +17,10 @@ export function LandingPage() {
         </div>
       </header>
       <main className="mx-auto max-w-6xl px-5 pb-20 pt-10 sm:pt-16">
-        <p className="font-mono text-[11px] font-semibold uppercase tracking-[0.06em] text-sage-deep">
+        <p className="font-mono text-[11px] font-semibold uppercase tracking-[0.1em] text-primary-deep">
           Collaboration matching
         </p>
-        <h1 className="mt-3 max-w-3xl text-[32px] font-bold leading-[38px] tracking-[-0.02em] text-ink sm:text-[44px] sm:leading-[52px] sm:tracking-[-0.03em]">
+        <h1 className="mt-3 max-w-3xl text-[32px] font-extrabold leading-[38px] tracking-[-0.07em] text-ink sm:text-[44px] sm:leading-[52px]">
           Find the teammates you’d actually ship with.
         </h1>
         <p className="mt-4 max-w-xl text-[16px] leading-[26px] text-muted">

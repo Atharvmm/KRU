@@ -149,7 +149,7 @@ function CreateProject({ open, onClose }: { open: boolean; onClose: () => void }
               key={r.id}
               type="button"
               onClick={() => setRoleIds((s) => (s.includes(r.id) ? s.filter((x) => x !== r.id) : [...s, r.id]))}
-              className={`rounded-full border px-3 py-1 font-mono text-[12px] ${roleIds.includes(r.id) ? "border-primary/30 bg-primary/10 text-primary" : "border-line"}`}
+              className={`rounded-full border px-3 py-1 font-mono text-[12px] ${roleIds.includes(r.id) ? "border-ring bg-primary-soft text-primary-deep" : "border-line"}`}
             >
               {r.name}
             </button>

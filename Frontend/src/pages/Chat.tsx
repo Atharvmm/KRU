@@ -51,7 +51,7 @@ export function ChatPage() {
               onClick={() => setMode(m)}
               className={cn(
                 "rounded-full border px-2.5 py-1 text-[11px] font-medium",
-                mode === m ? "border-primary/30 bg-primary/10 text-primary" : "border-line text-muted",
+                mode === m ? "border-ring bg-primary-soft text-primary-deep" : "border-line text-muted",
               )}
             >
               {m || "All"}
@@ -86,7 +86,7 @@ export function ChatPage() {
                 <div className="truncate text-[12px] text-muted">{c.last_message?.body ?? c.match_mode ?? c.type}</div>
               </div>
               {c.unread_count > 0 ? (
-                <span className="rounded-full bg-primary px-1.5 text-[10px] font-bold text-white">{c.unread_count}</span>
+                <span className="rounded-full bg-primary px-1.5 text-[10px] font-bold text-on-primary">{c.unread_count}</span>
               ) : null}
             </Link>
           ))}
@@ -204,7 +204,7 @@ function Thread({ id }: { id: number }) {
               <div
                 className={cn(
                   "max-w-[80%] rounded-2xl px-3.5 py-2 text-[14px] leading-5",
-                  mine ? "bg-primary text-white" : "bg-inset text-ink",
+                  mine ? "bg-primary text-on-primary" : "bg-inset text-ink",
                 )}
               >
                 {!mine && conv.data?.type !== "direct" ? (
@@ -307,7 +307,7 @@ function CreateGroup({ open, onClose }: { open: boolean; onClose: () => void }) 
               <button
                 key={p.user_id}
                 type="button"
-                className={cn("flex items-center gap-2 rounded-lg px-2 py-1.5 text-left text-[13px]", on && "bg-primary/10")}
+                className={cn("flex items-center gap-2 rounded-lg px-2 py-1.5 text-left text-[13px]", on && "bg-primary-soft")}
                 onClick={() => {
                   const set = new Set(ids.split(",").filter(Boolean).map(Number));
                   if (set.has(p.user_id)) set.delete(p.user_id);

@@ -1,38 +1,87 @@
 @import "tailwindcss";
 
 @theme {
-  --font-sans: "Plus Jakarta Sans", ui-sans-serif, system-ui, sans-serif;
-  --font-mono: "JetBrains Mono", ui-monospace, monospace;
+  /* Typography — warm paper UI */
+  --font-sans: Arial, Helvetica, ui-sans-serif, system-ui, sans-serif;
+  --font-mono: ui-monospace, "Cascadia Code", "SF Mono", Menlo, Consolas, monospace;
+  --font-serif: Georgia, "Times New Roman", serif;
 
-  --color-canvas: #faf8f5;
+  /* Surfaces */
+  --color-canvas: #fdfcfb;
   --color-surface: #ffffff;
-  --color-inset: #f2efe9;
-  --color-recessed: #f8f6f1;
-  --color-line: #e6e2d8;
-  --color-line-strong: #d7d1c3;
-  --color-ink: #1c1917;
-  --color-muted: #716e68;
-  --color-faint: #9e9a90;
-  --color-primary: #5c52e5;
-  --color-primary-hover: #4f46e5;
-  --color-primary-deep: #4335cc;
-  --color-primary-soft: #e3dfff;
-  --color-sage: #10b981;
-  --color-sage-deep: #006c49;
-  --color-sage-soft: #e6f8f0;
-  --color-amber: #d97706;
-  --color-amber-deep: #7c4100;
-  --color-amber-soft: #ffeedc;
-  --color-danger: #ba1a1a;
-  --color-danger-soft: #ffdad6;
+  --color-inset: #eff0e8;
+  --color-recessed: #f0f1e9;
+  --color-line: #d9dbd1;
+  --color-line-strong: #c8cac0;
+  --color-input: #ddd7d0;
 
-  --radius-sm: 0.25rem;
-  --radius-md: 0.5rem;
+  /* Text */
+  --color-ink: #50514f;
+  --color-muted: #62635b;
+  --color-faint: #717367;
+  --color-on-primary: #282825;
+
+  /* Brand — bright orange */
+  --color-primary: #ff842b;
+  --color-primary-hover: #f27319;
+  --color-primary-deep: #d96518;
+  --color-primary-soft: #ffe0b5;
+  --color-brand-italic: #e66e1c;
+  --color-brand-dot: #ff791b;
+  --color-ring: #df6a1b;
+
+  /* Soft olive (positive / joined / available) — from sage wash family */
+  --color-sage: #8b907e;
+  --color-sage-deep: #62635b;
+  --color-sage-soft: #eff0e8;
+
+  /* Peach accents (superbuild / tertiary) */
+  --color-amber: #ffb57a;
+  --color-amber-deep: #d96518;
+  --color-amber-soft: #fff0e4;
+
+  /* Danger */
+  --color-danger: #b92323;
+  --color-danger-soft: #fde8e8;
+
+  /* Story / section washes */
+  --color-story-early: #f7f5f2;
+  --color-story-peach: #fff0e4;
+  --color-story-build: #ffe9d6;
+  --color-story-learn: #f5f3f0;
+
+  /* Avatar roles */
+  --color-avatar-you: #ffe0b5;
+  --color-avatar-builder: #ffb57a;
+  --color-avatar-designer: #d7d4ce;
+  --color-avatar-backend: #c4c9bc;
+
+  --radius-sm: 0.5rem;
+  --radius-md: 0.75rem;
   --radius-lg: 1rem;
-  --radius-xl: 1.5rem;
+  --radius-xl: 1.25rem;
 
-  --shadow-card: 0 2px 8px -2px rgba(80, 72, 60, 0.05), 0 12px 24px -6px rgba(80, 72, 60, 0.04);
-  --shadow-float: 0 20px 32px -8px rgba(35, 30, 25, 0.08);
+  --shadow-card: 2px 3px 0 rgba(80, 81, 79, 0.04), 0 8px 20px -8px rgba(80, 81, 79, 0.08);
+  --shadow-float: 0 16px 32px -12px rgba(80, 81, 79, 0.14);
+}
+
+:root {
+  --background: #fdfcfb;
+  --foreground: #50514f;
+  --card: #ffffff;
+  --primary: #ff842b;
+  --primary-foreground: #282825;
+  --secondary: #eff0e8;
+  --secondary-foreground: #50514f;
+  --muted: #f0f1e9;
+  --muted-foreground: #62635b;
+  --accent: #ffe0b5;
+  --accent-foreground: #50514f;
+  --border: #d9dbd1;
+  --input: #ddd7d0;
+  --ring: #df6a1b;
+  --destructive: #b92323;
+  --radius: 1rem;
 }
 
 html,
@@ -51,8 +100,8 @@ body {
 }
 
 ::selection {
-  background: color-mix(in srgb, var(--color-primary) 18%, transparent);
-  color: var(--color-primary-deep);
+  background: color-mix(in srgb, var(--color-primary) 28%, transparent);
+  color: var(--color-on-primary);
 }
 
 ::-webkit-scrollbar {
@@ -60,7 +109,7 @@ body {
   height: 6px;
 }
 ::-webkit-scrollbar-thumb {
-  background: #e5dfd5;
+  background: #d9dbd1;
   border-radius: 9999px;
 }
 
@@ -68,6 +117,16 @@ kbd {
   font-family: var(--font-mono);
 }
 
+/* Subtle paper grain + drafting-board dot grid */
 .grain {
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)' opacity='0.035'/%3E%3C/svg%3E");
+  background-color: var(--color-canvas);
+  background-image:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)' opacity='0.028'/%3E%3C/svg%3E"),
+    radial-gradient(circle at 1px 1px, rgba(80, 81, 79, 0.07) 1px, transparent 0);
+  background-size: auto, 25px 25px;
+}
+
+.hand-note {
+  font-family: var(--font-serif);
+  font-style: italic;
 }

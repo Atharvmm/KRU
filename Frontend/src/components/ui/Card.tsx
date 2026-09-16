@@ -32,9 +32,9 @@ export function Chip({
 }) {
   const tones = {
     default: "bg-inset text-muted border-line",
-    primary: "bg-primary/10 text-primary border-primary/20",
-    sage: "bg-sage-soft text-sage-deep border-sage/20",
-    amber: "bg-amber-soft text-amber-deep border-amber/30",
+    primary: "bg-primary-soft text-primary-deep border-primary/25",
+    sage: "bg-sage-soft text-sage-deep border-line",
+    amber: "bg-amber-soft text-amber-deep border-amber/40",
   };
   return (
     <span

@@ -228,7 +228,7 @@ export function ProfilePage() {
           </dl>
         </Card>
         <Card>
-          <Link to="/settings" className="text-[13px] font-semibold text-primary">
+          <Link to="/settings" className="text-[13px] font-semibold text-primary-deep">
             Account settings →
           </Link>
           {blocks.data?.length ? (
@@ -237,7 +237,7 @@ export function ProfilePage() {
               {blocks.data.map((b) => (
                 <div key={b.user_id} className="mt-1 flex items-center justify-between text-[12px]">
                   <span>{b.full_name}</span>
-                  <button className="text-primary" onClick={() => safetyApi.unblock(b.user_id).then(refreshProfile)}>
+                  <button className="text-primary-deep" onClick={() => safetyApi.unblock(b.user_id).then(refreshProfile)}>
                     Unblock
                   </button>
                 </div>
@@ -275,7 +275,7 @@ function Pills({
               key={i.id}
               type="button"
               onClick={() => onChange(on ? selected.filter((x) => x !== i.id) : [...selected, i.id])}
-              className={`rounded-full border px-2.5 py-0.5 font-mono text-[11px] ${on ? "border-primary/30 bg-primary/10 text-primary" : "border-line text-muted"}`}
+              className={`rounded-full border px-2.5 py-0.5 font-mono text-[11px] ${on ? "border-ring bg-primary-soft text-primary-deep" : "border-line text-muted"}`}
             >
               {i.name}
             </button>

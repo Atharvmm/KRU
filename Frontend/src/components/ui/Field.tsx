@@ -12,7 +12,7 @@ export function Field({ label, hint, children }: { label: string; hint?: string;
 }
 
 const box =
-  "w-full rounded-lg border border-line bg-inset px-3 text-[14px] text-ink placeholder:text-faint outline-none transition focus:bg-surface focus:border-primary focus:ring-[3px] focus:ring-primary/12 disabled:opacity-60";
+  "w-full rounded-xl border border-input bg-inset px-3 text-[14px] text-ink placeholder:text-faint outline-none transition focus:bg-surface focus:border-ring focus:ring-[3px] focus:ring-ring/20 disabled:opacity-60";
 
 export function Input({ className, ...rest }: InputHTMLAttributes<HTMLInputElement>) {
   return <input className={cn(box, "h-11", className)} {...rest} />;

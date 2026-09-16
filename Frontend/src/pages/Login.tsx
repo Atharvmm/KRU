@@ -53,7 +53,7 @@ export function LoginPage() {
           />
         </Field>
         <div className="flex justify-end">
-          <Link to="/forgot-password" className="text-[13px] text-primary hover:underline">
+          <Link to="/forgot-password" className="text-[13px] text-primary-deep hover:underline">
             Forgot password?
           </Link>
         </div>
@@ -74,7 +74,7 @@ export function LoginPage() {
         ) : null}
         <p className="text-center text-[13px] text-muted">
           New here?{" "}
-          <Link to="/register" className="font-semibold text-primary">
+          <Link to="/register" className="font-semibold text-primary-deep">
             Create an account
           </Link>
         </p>

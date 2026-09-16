@@ -36,7 +36,7 @@ export function MatchesPage() {
             onClick={() => setMode(m)}
             className={cn(
               "rounded-full border px-3 py-1 text-[12px] font-medium",
-              mode === m ? "border-primary/30 bg-primary/10 text-primary" : "border-line text-muted",
+              mode === m ? "border-ring bg-primary-soft text-primary-deep" : "border-line text-muted",
             )}
           >
             {m === "" ? "All" : m === "project" ? "Projects" : "Hackathons"}
@@ -82,7 +82,7 @@ export function MatchesPage() {
                 <div className="flex items-center gap-3">
                   <Avatar src={m.other.avatar_url} name={m.other.full_name} />
                   <div>
-                    <Link to={`/people/${m.other.user_id}`} className="font-semibold hover:text-primary">
+                    <Link to={`/people/${m.other.user_id}`} className="font-semibold hover:text-primary-deep">
                       {m.other.full_name}
                     </Link>
                     <div className="text-[12px] text-muted">

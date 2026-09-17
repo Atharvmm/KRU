@@ -121,10 +121,7 @@ func (r *Repository) SwipeAndMatch(ctx context.Context, swiperID, targetID uint6
 		mid, _ := mres.LastInsertId()
 		matchID = uint64(mid)
 		newMatch = true
-
-		_, err = tx.ExecContext(ctx, `INSERT INTO messages (conversation_id, sender_id, type, body)
-			VALUES (?, NULL, 'system', 'You matched! Say hi and share what you want to build.')`, conversationID)
-		return err
+		return nil
 	})
 	return
 }

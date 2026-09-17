@@ -6,6 +6,7 @@ import { BuilderCard } from "@/components/BuilderCard";
 import { Button } from "@/components/ui/Button";
 import { Card, Chip, Empty, Spinner } from "@/components/ui/Card";
 import { Field, Input, Select } from "@/components/ui/Field";
+import { MenuSelect } from "@/components/ui/MenuSelect";
 import { Modal } from "@/components/ui/Modal";
 import { useConfirm } from "@/components/ui/ConfirmDialog";
 import { Avatar } from "@/components/ui/Avatar";
@@ -59,6 +60,7 @@ export function DiscoverPage() {
     function onKey(e: KeyboardEvent) {
       const tag = (e.target as HTMLElement | null)?.tagName;
       if (tag === "INPUT" || tag === "TEXTAREA" || tag === "SELECT") return;
+      if ((e.target as HTMLElement | null)?.closest("[data-menu-select]")) return;
       if (e.key === "ArrowLeft") swipe("skip");
       if (e.key === "ArrowRight") swipe("like");
       if (e.key.toLowerCase() === "s") setPitchOpen(true);
@@ -141,34 +143,31 @@ export function DiscoverPage() {
                 </div>
               </div>
               {mode === "hackathon" ? (
-                <select
-                  className="h-9 rounded-full border border-line/80 bg-surface px-3 text-[13px] font-semibold shadow-[var(--shadow-card)]"
-                  value={hackathonId ?? ""}
-                  onChange={(e) => setHackathonId(e.target.value ? Number(e.target.value) : null)}
+                <MenuSelect
                   aria-label="Hackathon to recruit for"
-                >
-                  <option value="">Select a hackathon</option>
-                  {(allHacksQ.data ?? []).map((h) => (
-                    <option key={h.id} value={h.id}>
-                      {h.name}
-                      {h.joined ? "" : " (join first)"}
-                    </option>
-                  ))}
-                </select>
+                  value={hackathonId != null ? String(hackathonId) : ""}
+                  onChange={(next) => setHackathonId(next ? Number(next) : null)}
+                  options={[
+                    { value: "", label: "Select a hackathon" },
+                    ...(allHacksQ.data ?? []).map((h) => ({
+                      value: String(h.id),
+                      label: h.joined ? h.name : `${h.name} (join first)`,
+                    })),
+                  ]}
+                />
               ) : (
-                <select
-                  className="h-9 rounded-full border border-line/80 bg-surface px-3 text-[13px] font-semibold shadow-[var(--shadow-card)]"
-                  value={projectId ?? ""}
-                  onChange={(e) => setProjectId(e.target.value ? Number(e.target.value) : null)}
+                <MenuSelect
                   aria-label="Project to recruit for"
-                >
-                  <option value="">Any project context</option>
-                  {(projectsQ.data ?? []).map((p) => (
-                    <option key={p.id} value={p.id}>
-                      Recruit for: {p.title}
-                    </option>
-                  ))}
-                </select>
+                  value={projectId != null ? String(projectId) : ""}
+                  onChange={(next) => setProjectId(next ? Number(next) : null)}
+                  options={[
+                    { value: "", label: "Any project context" },
+                    ...(projectsQ.data ?? []).map((p) => ({
+                      value: String(p.id),
+                      label: `Recruit for: ${p.title}`,
+                    })),
+                  ]}
+                />
               )}
               {activeHack ? (
                 <span className="rounded-full border border-line/70 bg-surface px-2.5 py-0.5 text-[11px] font-medium text-muted">

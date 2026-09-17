@@ -8,6 +8,7 @@ import (
 	"database/sql"
 	"time"
 
+	"github.com/Atharvmm/KRU/internal/module/discovery"
 	"github.com/Atharvmm/KRU/internal/module/profile"
 )
 
@@ -59,15 +60,16 @@ type swipeRow struct {
 
 // IncomingRequest is one entry on the "Match" tab: someone liked me.
 type IncomingRequest struct {
-	SwipeID       uint64       `json:"swipe_id"`
-	Action        Action       `json:"action"`
-	Mode          string       `json:"mode"`
-	ContextType   string       `json:"context_type"`
-	ContextID     uint64       `json:"context_id,omitempty"`
-	Note          string       `json:"note,omitempty"`
-	CreatedAt     time.Time    `json:"created_at"`
-	From          profile.Card `json:"from"`
-	Compatibility float64      `json:"compatibility_score"`
+	SwipeID        uint64                   `json:"swipe_id"`
+	Action         Action                   `json:"action"`
+	Mode           string                   `json:"mode"`
+	ContextType    string                   `json:"context_type"`
+	ContextID      uint64                   `json:"context_id,omitempty"`
+	Note           string                   `json:"note,omitempty"`
+	CreatedAt      time.Time                `json:"created_at"`
+	From           profile.Card             `json:"from"`
+	Compatibility  float64                  `json:"compatibility_score"`
+	ScoreBreakdown discovery.ScoreBreakdown `json:"score_breakdown"`
 }
 
 type matchRow struct {

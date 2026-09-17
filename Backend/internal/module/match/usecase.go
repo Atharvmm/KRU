@@ -68,7 +68,7 @@ func (u *Usecase) Swipe(ctx context.Context, userID uint64, req SwipeRequest) (*
 	}
 
 	scoreFn := func() float64 {
-		s, err := u.scorer.ScorePair(ctx, userID, req.TargetID, discovery.Mode(req.Mode), req.HackathonID, req.ProjectID)
+		s, _, err := u.scorer.ScorePair(ctx, userID, req.TargetID, discovery.Mode(req.Mode), req.HackathonID, req.ProjectID)
 		if err != nil {
 			return 0
 		}
@@ -127,10 +127,14 @@ func (u *Usecase) Incoming(ctx context.Context, userID uint64, mode, ctxType str
 		if !ok {
 			continue
 		}
-		score, _ := u.scorer.ScorePair(ctx, userID, r.SwiperID, discovery.Mode(r.Mode), ctxIDIf(r, "hackathon"), ctxIDIf(r, "project"))
+		score, breakdown, err := u.scorer.ScorePair(ctx, userID, r.SwiperID, discovery.Mode(r.Mode), ctxIDIf(r, "hackathon"), ctxIDIf(r, "project"))
+		if err != nil {
+			score = 0
+			breakdown = discovery.ScoreBreakdown{}
+		}
 		out = append(out, IncomingRequest{
 			SwipeID: r.ID, Action: Action(r.Action), Mode: r.Mode, ContextType: r.ContextType, ContextID: r.ContextID,
-			Note: r.Note.String, CreatedAt: r.CreatedAt, From: card, Compatibility: score,
+			Note: r.Note.String, CreatedAt: r.CreatedAt, From: card, Compatibility: score, ScoreBreakdown: breakdown,
 		})
 	}
 	return out, nil

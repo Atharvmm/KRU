@@ -193,6 +193,7 @@ export type IncomingRequest = {
   created_at: string;
   from: ProfileCard;
   compatibility_score: number;
+  score_breakdown: ScoreBreakdown;
 };
 
 export type Hackathon = {

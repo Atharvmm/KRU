@@ -109,21 +109,21 @@ func (u *Usecase) Deck(ctx context.Context, viewerID uint64, req DeckRequest) (*
 }
 
 // ScorePair scores two specific users (used when a match is created).
-func (u *Usecase) ScorePair(ctx context.Context, viewerID, otherID uint64, mode Mode, hackathonID, projectID uint64) (float64, error) {
+func (u *Usecase) ScorePair(ctx context.Context, viewerID, otherID uint64, mode Mode, hackathonID, projectID uint64) (float64, ScoreBreakdown, error) {
 	me, err := u.repo.Self(ctx, viewerID)
 	if err != nil {
-		return 0, err
+		return 0, ScoreBreakdown{}, err
 	}
 	other, err := u.repo.Self(ctx, otherID)
 	if err != nil {
-		return 0, err
+		return 0, ScoreBreakdown{}, err
 	}
 	sc := scoreContext{mode: mode, hackathonID: hackathonID, now: time.Now()}
 	if projectID > 0 {
 		sc.rolesNeeded, _ = u.repo.ProjectRolesNeeded(ctx, projectID)
 	}
-	s, _ := score(me, other, sc)
-	return s, nil
+	s, b := score(me, other, sc)
+	return s, b, nil
 }
 
 // Invalidate drops all cached decks for a user (called on profile update / swipe bursts).

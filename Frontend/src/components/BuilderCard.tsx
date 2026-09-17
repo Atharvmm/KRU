@@ -6,31 +6,61 @@ import { Chip } from "@/components/ui/Card";
 import { ReportDialog } from "@/components/ReportDialog";
 import { useAuth } from "@/hooks/useAuth";
 import { mediaUrl } from "@/lib/config";
+import { cn } from "@/lib/cn";
 import { availabilityLabel, experienceLabel, formatRange, intentLabel } from "@/lib/format";
 import type { ProfileCard, ScoreBreakdown } from "@/types/api";
 
-function ScoreBar({ breakdown, score }: { breakdown?: ScoreBreakdown; score?: number }) {
+function ScoreBar({ breakdown, score, compact }: { breakdown?: ScoreBreakdown; score?: number; compact?: boolean }) {
   if (score === undefined) return null;
   const skills = (breakdown?.skill_fit ?? 0) + (breakdown?.role_fit ?? 0);
   const goals = (breakdown?.interest_overlap ?? 0) + (breakdown?.shared_context ?? 0);
   const time = (breakdown?.availability ?? 0) + (breakdown?.experience ?? 0) + (breakdown?.location ?? 0);
-  const total = skills + goals + time || 1;
+  const total = skills + goals + time;
+  const showSplit = Boolean(breakdown) && total > 0;
+  if (compact) {
+    return (
+      <div className="flex items-center gap-3 rounded-2xl border border-line/80 bg-inset/50 px-3.5 py-2.5">
+        <div className="flex shrink-0 items-baseline gap-1">
+          <span className="text-[22px] font-extrabold tracking-tight text-primary-deep">{Math.round(score)}%</span>
+          <span className="text-[10px] font-semibold uppercase tracking-[0.08em] text-faint">Affinity</span>
+        </div>
+        {showSplit ? (
+          <div className="min-w-0 flex-1">
+            <div className="flex h-1.5 w-full overflow-hidden rounded-full bg-line">
+              <div className="h-full bg-primary-deep" style={{ width: `${(skills / total) * 100}%` }} />
+              <div className="h-full bg-primary" style={{ width: `${(goals / total) * 100}%` }} />
+              <div className="h-full bg-amber" style={{ width: `${(time / total) * 100}%` }} />
+            </div>
+            <div className="mt-1 flex justify-between text-[10px] font-medium text-faint">
+              <span className="text-primary-deep">Skills</span>
+              <span className="text-primary-deep">Goals</span>
+              <span className="text-amber-deep">Fit</span>
+            </div>
+          </div>
+        ) : null}
+      </div>
+    );
+  }
   return (
     <div className="min-w-[170px] rounded-2xl border border-line/80 bg-inset/50 p-4">
       <div className="flex items-baseline gap-1.5">
         <span className="text-3xl font-extrabold tracking-tight text-primary-deep">{Math.round(score)}%</span>
         <span className="text-[10px] font-semibold uppercase tracking-[0.08em] text-faint">Affinity</span>
       </div>
-      <div className="mt-2 h-2 w-full overflow-hidden rounded-full bg-line flex">
-        <div className="h-full bg-primary-deep" style={{ width: `${(skills / total) * 100}%` }} />
-        <div className="h-full bg-primary" style={{ width: `${(goals / total) * 100}%` }} />
-        <div className="h-full bg-amber" style={{ width: `${(time / total) * 100}%` }} />
-      </div>
-      <div className="mt-1.5 flex justify-between text-[10px] font-medium text-faint">
-        <span className="text-primary-deep">Skills</span>
-        <span className="text-primary-deep">Goals</span>
-        <span className="text-amber-deep">Fit</span>
-      </div>
+      {showSplit ? (
+        <>
+          <div className="mt-2 flex h-2 w-full overflow-hidden rounded-full bg-line">
+            <div className="h-full bg-primary-deep" style={{ width: `${(skills / total) * 100}%` }} />
+            <div className="h-full bg-primary" style={{ width: `${(goals / total) * 100}%` }} />
+            <div className="h-full bg-amber" style={{ width: `${(time / total) * 100}%` }} />
+          </div>
+          <div className="mt-1.5 flex justify-between text-[10px] font-medium text-faint">
+            <span className="text-primary-deep">Skills</span>
+            <span className="text-primary-deep">Goals</span>
+            <span className="text-amber-deep">Fit</span>
+          </div>
+        </>
+      ) : null}
     </div>
   );
 }
@@ -53,13 +83,24 @@ export function BuilderCard({
   const hasLinks = Boolean(card.resume_url || card.github_url || card.linkedin_url || card.portfolio_url);
 
   return (
-    <div className={compact ? "" : "space-y-6"}>
-      <div className="flex flex-col gap-5 md:flex-row md:items-start md:justify-between">
-        <div className="flex items-start gap-4">
+    <div className={compact ? "space-y-4" : "space-y-6"}>
+      <div
+        className={cn(
+          "flex flex-col gap-4",
+          !compact && "md:flex-row md:items-start md:justify-between md:gap-5",
+        )}
+      >
+        <div className="flex min-w-0 items-start gap-4">
           <Avatar src={card.avatar_url} name={card.full_name} size={compact ? "lg" : "xl"} />
-          <div>
+          <div className="min-w-0">
             <div className="flex flex-wrap items-center gap-2">
-              <Link to={`/people/${card.user_id}`} className="text-2xl font-bold tracking-tight text-ink hover:text-primary-deep">
+              <Link
+                to={`/people/${card.user_id}`}
+                className={cn(
+                  "font-bold tracking-tight text-ink hover:text-primary-deep",
+                  compact ? "text-[18px] leading-snug" : "text-2xl",
+                )}
+              >
                 {card.full_name}
               </Link>
               {card.is_pro ? (
@@ -67,22 +108,36 @@ export function BuilderCard({
                   PRO
                 </span>
               ) : null}
-              <Chip>{experienceLabel(card.experience_level)}</Chip>
+              {!compact ? <Chip>{experienceLabel(card.experience_level)}</Chip> : null}
             </div>
-            {card.headline ? <p className="mt-1 text-[14px] text-muted">{card.headline}</p> : null}
-            <div className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1 text-[13px] text-muted">
-              {loc ? (
-                <span className="inline-flex items-center gap-1">
-                  <MapPin size={14} /> {loc}
-                  {card.is_remote_ok ? " · remote ok" : ""}
-                </span>
-              ) : null}
-              <span className="text-sage-deep">{availabilityLabel(card.availability)}</span>
-              <span>{intentLabel(card.project_intent)}</span>
-            </div>
+            {card.headline ? <p className="mt-1 text-[14px] leading-snug text-muted">{card.headline}</p> : null}
+            {compact ? (
+              <div className="mt-2.5 flex flex-wrap gap-1.5">
+                <Chip>{experienceLabel(card.experience_level)}</Chip>
+                {loc ? (
+                  <Chip>
+                    <MapPin size={12} /> {loc}
+                    {card.is_remote_ok ? " · remote ok" : ""}
+                  </Chip>
+                ) : null}
+                <Chip tone="sage">{availabilityLabel(card.availability)}</Chip>
+                {intentLabel(card.project_intent) ? <Chip>{intentLabel(card.project_intent)}</Chip> : null}
+              </div>
+            ) : (
+              <div className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1 text-[13px] text-muted">
+                {loc ? (
+                  <span className="inline-flex items-center gap-1">
+                    <MapPin size={14} /> {loc}
+                    {card.is_remote_ok ? " · remote ok" : ""}
+                  </span>
+                ) : null}
+                <span className="text-sage-deep">{availabilityLabel(card.availability)}</span>
+                <span>{intentLabel(card.project_intent)}</span>
+              </div>
+            )}
           </div>
         </div>
-        <ScoreBar score={score} breakdown={breakdown} />
+        <ScoreBar score={score} breakdown={breakdown} compact={compact} />
       </div>
 
       {card.bio ? (

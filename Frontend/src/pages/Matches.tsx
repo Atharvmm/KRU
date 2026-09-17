@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { Sparkles, Trophy } from "lucide-react";
 import { BuilderCard } from "@/components/BuilderCard";
 import { Button } from "@/components/ui/Button";
 import { Card, Empty, Spinner } from "@/components/ui/Card";
@@ -71,7 +72,17 @@ export function MatchesPage() {
           ) : (
             <div className="grid gap-6 lg:grid-cols-2">
               {incoming.data.map((r) => (
-                <IncomingCard key={r.swipe_id} swipeId={r.swipe_id} note={r.note} created={r.created_at} score={r.compatibility_score} from={r.from} mode={r.mode} />
+                <IncomingCard
+                  key={r.swipe_id}
+                  swipeId={r.swipe_id}
+                  note={r.note}
+                  created={r.created_at}
+                  score={r.compatibility_score}
+                  breakdown={r.score_breakdown}
+                  from={r.from}
+                  mode={r.mode}
+                  contextId={r.context_id}
+                />
               ))}
             </div>
           )
@@ -145,15 +156,19 @@ function IncomingCard({
   note,
   created,
   score,
+  breakdown,
   from,
   mode,
+  contextId,
 }: {
   swipeId: number;
   note?: string;
   created: string;
   score: number;
+  breakdown?: import("@/types/api").ScoreBreakdown;
   from: import("@/types/api").ProfileCard;
   mode: string;
+  contextId?: number;
 }) {
   const qc = useQueryClient();
   const toast = useToast();
@@ -178,13 +193,36 @@ function IncomingCard({
     },
   });
   const { confirm, dialog } = useConfirm();
+  const isHackathon = mode === "hackathon";
+  const hackName = isHackathon && contextId ? from.hackathons?.find((h) => h.id === contextId)?.name : undefined;
   return (
     <Card className="p-6">
-      <div className="mb-3 flex items-center justify-between text-[12px] text-muted">
-        <span className="capitalize">{mode}</span>
-        <span>{relativeTime(created)}</span>
+      <div className="mb-5 flex items-start justify-between gap-3">
+        <div className="flex min-w-0 items-start gap-2.5">
+          <span
+            className={cn(
+              "mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-full",
+              isHackathon ? "bg-amber-soft text-amber-deep" : "bg-primary-soft text-primary-deep",
+            )}
+          >
+            {isHackathon ? <Trophy size={15} /> : <Sparkles size={15} />}
+          </span>
+          <div className="min-w-0">
+            <div className="text-[14px] font-semibold tracking-tight">
+              {isHackathon ? "Hackathon request" : "Project request"}
+            </div>
+            <p className="mt-0.5 text-[12px] leading-snug text-muted">
+              {hackName
+                ? `Wants to team up at ${hackName}`
+                : isHackathon
+                  ? "Wants to team up at a hackathon"
+                  : "Wants to team up on a project"}
+            </p>
+          </div>
+        </div>
+        <span className="shrink-0 pt-1 text-[12px] text-faint">{relativeTime(created)}</span>
       </div>
-      <BuilderCard card={from} score={score} compact />
+      <BuilderCard card={from} score={score} breakdown={breakdown} compact />
       {note ? <p className="mt-4 rounded-2xl bg-inset/70 p-3 text-[13px] italic">“{note}”</p> : null}
       <div className="mt-5 flex gap-2">
         <Button className="flex-1" onClick={() => accept.mutate()} disabled={accept.isPending}>

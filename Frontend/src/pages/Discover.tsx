@@ -12,6 +12,7 @@ import { useMode } from "@/hooks/useMode";
 import { useToast } from "@/hooks/useToast";
 import { catalogApi, discoveryApi, hackathonApi, matchApi, projectApi } from "@/lib/endpoints";
 import { ApiError } from "@/lib/api";
+import { cn } from "@/lib/cn";
 import { countdown, relativeTime } from "@/lib/format";
 import type { DeckCard, DeckFilters } from "@/types/api";
 
@@ -107,11 +108,42 @@ export function DiscoverPage() {
         <div className="mx-auto flex max-w-[1560px] flex-col gap-3.5">
           <div className="flex flex-wrap items-center justify-between gap-3">
             <div className="flex flex-wrap items-center gap-2">
+              <div className="flex flex-wrap items-center gap-2">
+                <span className="text-[12px] font-medium text-muted">Find teammates for</span>
+                <div
+                  className="flex items-center rounded-lg border border-line/60 bg-inset p-1 text-[12px] font-medium"
+                  role="group"
+                  aria-label="Discovery mode"
+                >
+                  <button
+                    type="button"
+                    onClick={() => setMode("project")}
+                    className={cn(
+                      "rounded-md px-2.5 py-1",
+                      mode === "project" ? "border border-black/5 bg-surface font-semibold shadow-sm" : "text-muted",
+                    )}
+                  >
+                    a project
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setMode("hackathon")}
+                    className={cn(
+                      "flex items-center gap-1.5 rounded-md px-2.5 py-1",
+                      mode === "hackathon" ? "border border-black/5 bg-surface font-semibold shadow-sm" : "text-muted",
+                    )}
+                  >
+                    {mode === "hackathon" ? <span className="h-1.5 w-1.5 rounded-full bg-primary" /> : null}
+                    a hackathon
+                  </button>
+                </div>
+              </div>
               {mode === "hackathon" ? (
                 <select
                   className="h-9 rounded-full border border-line bg-surface px-3 text-[13px] font-semibold"
                   value={hackathonId ?? ""}
                   onChange={(e) => setHackathonId(e.target.value ? Number(e.target.value) : null)}
+                  aria-label="Hackathon to recruit for"
                 >
                   <option value="">Select a hackathon</option>
                   {(allHacksQ.data ?? []).map((h) => (
@@ -122,22 +154,19 @@ export function DiscoverPage() {
                   ))}
                 </select>
               ) : (
-                <div className="flex items-center gap-2 rounded-full border border-line bg-surface px-3.5 py-1.5 text-[13px]">
-                  <span className="h-2 w-2 rounded-full bg-primary" />
-                  <span className="font-semibold">Project mode</span>
-                  <select
-                    className="bg-transparent text-[13px] outline-none"
-                    value={projectId ?? ""}
-                    onChange={(e) => setProjectId(e.target.value ? Number(e.target.value) : null)}
-                  >
-                    <option value="">Any project context</option>
-                    {(projectsQ.data ?? []).map((p) => (
-                      <option key={p.id} value={p.id}>
-                        Recruit for: {p.title}
-                      </option>
-                    ))}
-                  </select>
-                </div>
+                <select
+                  className="h-9 rounded-full border border-line bg-surface px-3 text-[13px] font-semibold"
+                  value={projectId ?? ""}
+                  onChange={(e) => setProjectId(e.target.value ? Number(e.target.value) : null)}
+                  aria-label="Project to recruit for"
+                >
+                  <option value="">Any project context</option>
+                  {(projectsQ.data ?? []).map((p) => (
+                    <option key={p.id} value={p.id}>
+                      Recruit for: {p.title}
+                    </option>
+                  ))}
+                </select>
               )}
               {activeHack ? (
                 <span className="rounded-md border border-line bg-inset px-2 py-0.5 font-mono text-[11px] text-muted">
@@ -312,8 +341,6 @@ export function DiscoverPage() {
           setFilters(f);
           setFilterOpen(false);
         }}
-        mode={mode}
-        onMode={setMode}
       />
 
       <Modal open={pitchOpen} onClose={() => setPitchOpen(false)} title="Add a note with this Superbuild">
@@ -343,15 +370,11 @@ function FilterModal({
   onClose,
   value,
   onApply,
-  mode,
-  onMode,
 }: {
   open: boolean;
   onClose: () => void;
   value: DeckFilters;
   onApply: (f: DeckFilters) => void;
-  mode: string;
-  onMode: (m: "project" | "hackathon") => void;
 }) {
   const [draft, setDraft] = useState<DeckFilters>(value);
   const skills = useQuery({ queryKey: ["catalog", "skills"], queryFn: async () => (await catalogApi.skills()).data, enabled: open });
@@ -370,12 +393,6 @@ function FilterModal({
   return (
     <Modal open={open} onClose={onClose} title="Smart filters" wide>
       <div className="flex flex-col gap-4">
-        <Field label="Mode">
-          <Select value={mode} onChange={(e) => onMode(e.target.value as "project" | "hackathon")}>
-            <option value="project">Project</option>
-            <option value="hackathon">Hackathon</option>
-          </Select>
-        </Field>
         <Field label="They…">
           <Select
             value={draft.project_intent ?? ""}

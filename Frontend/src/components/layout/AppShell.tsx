@@ -5,7 +5,6 @@ import { Logo } from "@/components/Logo";
 import { Avatar } from "@/components/ui/Avatar";
 import { CommandPalette } from "@/components/CommandPalette";
 import { useAuth } from "@/hooks/useAuth";
-import { useMode } from "@/hooks/useMode";
 import { ChatSocketProvider } from "@/hooks/useChatSocket";
 import { matchApi, notifyApi } from "@/lib/endpoints";
 import { cn } from "@/lib/cn";
@@ -22,7 +21,6 @@ const links = [
 
 export function AppShell() {
   const { profile, isAuthed } = useAuth();
-  const { mode, setMode } = useMode();
   const loc = useLocation();
   const navigate = useNavigate();
   const [cmd, setCmd] = useState(false);
@@ -75,27 +73,6 @@ export function AppShell() {
           </div>
 
           <div className="flex items-center gap-2 sm:gap-3">
-            <div className="hidden items-center rounded-lg border border-line/60 bg-inset p-1 text-[12px] font-medium md:flex">
-              <button
-                onClick={() => setMode("project")}
-                className={cn(
-                  "rounded-md px-2.5 py-1",
-                  mode === "project" ? "border border-black/5 bg-surface font-semibold shadow-sm" : "text-muted",
-                )}
-              >
-                Project
-              </button>
-              <button
-                onClick={() => setMode("hackathon")}
-                className={cn(
-                  "flex items-center gap-1.5 rounded-md px-2.5 py-1",
-                  mode === "hackathon" ? "border border-black/5 bg-surface font-semibold shadow-sm" : "text-muted",
-                )}
-              >
-                {mode === "hackathon" ? <span className="h-1.5 w-1.5 rounded-full bg-primary" /> : null}
-                Hackathon
-              </button>
-            </div>
             <button
               onClick={() => setCmd(true)}
               className="hidden h-9 w-56 items-center gap-2 rounded-lg border border-line bg-surface px-3 text-[13px] text-faint lg:flex"

@@ -83,7 +83,11 @@ export function ChatPage() {
                   <span className="truncate text-[14px] font-semibold">{titleOf(c, user?.id)}</span>
                   <span className="shrink-0 font-mono text-[10px] text-faint">{relativeTime(c.last_message_at)}</span>
                 </div>
-                <div className="truncate text-[12px] text-muted">{c.last_message?.body ?? c.match_mode ?? c.type}</div>
+              <div className="truncate text-[12px] text-muted">
+                {c.last_message?.type === "system" && c.last_message.body.startsWith("You matched!")
+                  ? "New match"
+                  : (c.last_message?.body ?? c.match_mode ?? c.type)}
+              </div>
               </div>
               {c.unread_count > 0 ? (
                 <span className="rounded-full bg-primary px-1.5 text-[10px] font-bold text-on-primary">{c.unread_count}</span>
@@ -185,6 +189,13 @@ function Thread({ id }: { id: number }) {
   }
 
   const name = titleOf(conv.data, user?.id);
+  const all = msgs.data ?? [];
+  const isMatchWelcome = (m: { type: string; body: string }) =>
+    m.type === "system" && m.body.startsWith("You matched!");
+  // Legacy rows that were stored as messages — treat as empty-state note, not chat history.
+  const messages = all.filter((m) => !isMatchWelcome(m));
+  const hasUserMessages = messages.some((m) => m.type !== "system");
+  const showMatchNote = Boolean(conv.data?.match_id) && !hasUserMessages;
 
   return (
     <div className="flex h-[calc(100vh-8rem)] flex-col lg:h-[calc(100vh-4rem)]">
@@ -197,7 +208,19 @@ function Thread({ id }: { id: number }) {
       </header>
       <div className="flex-1 space-y-3 overflow-y-auto px-4 py-4">
         {msgs.isLoading ? <Spinner /> : null}
-        {(msgs.data ?? []).map((m) => {
+        {showMatchNote ? (
+          <p className="mx-auto max-w-sm px-4 py-10 text-center text-[13px] leading-5 text-muted">
+            You matched! Say hi and share what you want to build.
+          </p>
+        ) : null}
+        {messages.map((m) => {
+          if (m.type === "system") {
+            return (
+              <p key={m.id} className="px-6 py-1 text-center text-[12px] leading-4 text-faint">
+                {m.body}
+              </p>
+            );
+          }
           const mine = m.sender_id === user?.id;
           return (
             <div key={m.id} className={cn("flex", mine ? "justify-end" : "justify-start")}>
@@ -217,7 +240,7 @@ function Thread({ id }: { id: number }) {
         })}
         <div ref={bottom} />
       </div>
-      {(msgs.data?.length ?? 0) < 3 && prompts.data?.length ? (
+      {(messages.filter((m) => m.type !== "system").length ?? 0) < 3 && prompts.data?.length ? (
         <div className="flex gap-2 overflow-x-auto px-4 pb-2">
           {prompts.data.slice(0, 4).map((p) => (
             <button

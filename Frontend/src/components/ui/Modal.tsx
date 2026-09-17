@@ -26,12 +26,12 @@ export function Modal({
   if (!open) return null;
   return (
     <div className="fixed inset-0 z-[70] flex items-end justify-center sm:items-center">
-      <button className="absolute inset-0 bg-[#181716]/40" aria-label="Close dialog" onClick={onClose} />
+      <button className="absolute inset-0 bg-[#2c2926]/28 backdrop-blur-[3px]" aria-label="Close dialog" onClick={onClose} />
       <div
         role="dialog"
         aria-modal="true"
         aria-labelledby="modal-title"
-        className={`relative z-10 max-h-[90vh] w-full overflow-y-auto rounded-t-2xl border border-line bg-surface p-5 shadow-[var(--shadow-float)] sm:rounded-2xl sm:p-6 ${wide ? "sm:max-w-2xl" : "sm:max-w-lg"}`}
+        className={`relative z-10 max-h-[90vh] w-full overflow-y-auto rounded-t-[1.5rem] border border-line/80 bg-surface p-5 shadow-[var(--shadow-float)] sm:rounded-[1.5rem] sm:p-6 ${wide ? "sm:max-w-2xl" : "sm:max-w-lg"}`}
       >
         <div className="mb-4 flex items-start justify-between gap-4">
           <h2 id="modal-title" className="text-[18px] font-semibold tracking-tight text-ink">

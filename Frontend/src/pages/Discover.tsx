@@ -104,14 +104,14 @@ export function DiscoverPage() {
 
   return (
     <div>
-      <section className="border-b border-line/80 bg-inset/70 px-4 py-4 sm:px-6">
+      <section className="px-4 py-5 sm:px-6">
         <div className="mx-auto flex max-w-[1560px] flex-col gap-3.5">
           <div className="flex flex-wrap items-center justify-between gap-3">
             <div className="flex flex-wrap items-center gap-2">
               <div className="flex flex-wrap items-center gap-2">
                 <span className="text-[12px] font-medium text-muted">Find teammates for</span>
                 <div
-                  className="flex items-center rounded-lg border border-line/60 bg-inset p-1 text-[12px] font-medium"
+                  className="flex items-center rounded-full border border-line/70 bg-surface/90 p-1 text-[12px] font-medium shadow-[var(--shadow-card)]"
                   role="group"
                   aria-label="Discovery mode"
                 >
@@ -119,8 +119,8 @@ export function DiscoverPage() {
                     type="button"
                     onClick={() => setMode("project")}
                     className={cn(
-                      "rounded-md px-2.5 py-1",
-                      mode === "project" ? "border border-black/5 bg-surface font-semibold shadow-sm" : "text-muted",
+                      "rounded-full px-2.5 py-1",
+                      mode === "project" ? "bg-primary-soft font-semibold text-primary-deep shadow-sm" : "text-muted hover:text-ink",
                     )}
                   >
                     a project
@@ -129,8 +129,8 @@ export function DiscoverPage() {
                     type="button"
                     onClick={() => setMode("hackathon")}
                     className={cn(
-                      "flex items-center gap-1.5 rounded-md px-2.5 py-1",
-                      mode === "hackathon" ? "border border-black/5 bg-surface font-semibold shadow-sm" : "text-muted",
+                      "flex items-center gap-1.5 rounded-full px-2.5 py-1",
+                      mode === "hackathon" ? "bg-primary-soft font-semibold text-primary-deep shadow-sm" : "text-muted hover:text-ink",
                     )}
                   >
                     {mode === "hackathon" ? <span className="h-1.5 w-1.5 rounded-full bg-primary" /> : null}
@@ -140,7 +140,7 @@ export function DiscoverPage() {
               </div>
               {mode === "hackathon" ? (
                 <select
-                  className="h-9 rounded-full border border-line bg-surface px-3 text-[13px] font-semibold"
+                  className="h-9 rounded-full border border-line/80 bg-surface px-3 text-[13px] font-semibold shadow-[var(--shadow-card)]"
                   value={hackathonId ?? ""}
                   onChange={(e) => setHackathonId(e.target.value ? Number(e.target.value) : null)}
                   aria-label="Hackathon to recruit for"
@@ -155,7 +155,7 @@ export function DiscoverPage() {
                 </select>
               ) : (
                 <select
-                  className="h-9 rounded-full border border-line bg-surface px-3 text-[13px] font-semibold"
+                  className="h-9 rounded-full border border-line/80 bg-surface px-3 text-[13px] font-semibold shadow-[var(--shadow-card)]"
                   value={projectId ?? ""}
                   onChange={(e) => setProjectId(e.target.value ? Number(e.target.value) : null)}
                   aria-label="Project to recruit for"
@@ -169,34 +169,34 @@ export function DiscoverPage() {
                 </select>
               )}
               {activeHack ? (
-                <span className="rounded-md border border-line bg-inset px-2 py-0.5 font-mono text-[11px] text-muted">
+                <span className="rounded-full border border-line/70 bg-surface px-2.5 py-0.5 text-[11px] font-medium text-muted">
                   {countdown(activeHack.starts_at)}
                 </span>
               ) : null}
             </div>
-            <div className="flex items-center gap-3 rounded-xl border border-line bg-surface px-4 py-1.5 text-[13px]">
-              <span className="font-mono font-semibold">
+            <div className="flex items-center gap-3 rounded-full border border-line/70 bg-surface/90 px-4 py-1.5 text-[13px] shadow-[var(--shadow-card)]">
+              <span className="font-semibold tracking-tight">
                 {likesLeft}/{quota?.likes_limit ?? "–"} Builds
               </span>
               <span className="text-[12px] text-faint">remaining today</span>
               <span className="h-1 w-1 rounded-full bg-line" />
-              <span className="font-mono text-[12px] font-semibold text-amber-deep">{supersLeft} Superbuilds</span>
+              <span className="text-[12px] font-semibold text-amber-deep">{supersLeft} Superbuilds</span>
             </div>
           </div>
           <div className="flex flex-wrap items-center justify-between gap-2">
             <button
               onClick={() => setFilterOpen(true)}
-              className="inline-flex h-9 items-center gap-1.5 rounded-lg border border-line bg-surface px-3 text-[12px] font-medium hover:bg-inset"
+              className="inline-flex h-9 items-center gap-1.5 rounded-full border border-line/80 bg-surface px-3.5 text-[12px] font-medium shadow-[var(--shadow-card)] hover:bg-inset"
             >
               <SlidersHorizontal size={15} /> Filters
               {Object.values(filters).some((v) => (Array.isArray(v) ? v.length : v)) ? (
                 <Chip tone="primary">on</Chip>
               ) : null}
             </button>
-            <div className="flex items-center gap-2 font-mono text-[12px] text-faint">
+            <div className="flex items-center gap-2 text-[12px] text-faint">
               <span>Queue: {deckQ.data?.remaining ?? cards.length} profiles</span>
               <button
-                className="rounded-lg border border-line p-1 hover:bg-inset"
+                className="rounded-full border border-line/80 p-1.5 hover:bg-inset"
                 onClick={() => qc.invalidateQueries({ queryKey: ["deck"] })}
                 aria-label="Refresh deck"
               >
@@ -243,8 +243,8 @@ export function DiscoverPage() {
             />
           ) : (
             <div className="relative">
-              <div className="pointer-events-none absolute -top-2 right-4 left-4 h-5 rounded-2xl border border-line bg-inset opacity-70" />
-              <div className="pointer-events-none absolute -top-1 right-2 left-2 h-4 rounded-2xl border border-line bg-recessed opacity-90" />
+              <div className="pointer-events-none absolute -top-2 right-4 left-4 h-5 rounded-[1.35rem] border border-line/70 bg-inset/80 opacity-70" />
+              <div className="pointer-events-none absolute -top-1 right-2 left-2 h-4 rounded-[1.35rem] border border-line/80 bg-recessed/90 opacity-90" />
               <Card className="relative p-6 sm:p-10">
                 <BuilderCard card={card} score={card.compatibility_score} breakdown={card.score_breakdown} />
                 <div className="mt-8 flex flex-wrap items-center justify-between gap-3 border-t border-line/70 pt-6">
@@ -259,11 +259,11 @@ export function DiscoverPage() {
                   </Button>
                 </div>
               </Card>
-              <div className="mt-3 flex justify-between px-2 font-mono text-[11px] text-faint">
+              <div className="mt-3 flex justify-between px-2 text-[11px] text-faint">
                 <span>
-                  <kbd className="rounded border border-line bg-inset px-1.5">←</kbd> Pass ·{" "}
-                  <kbd className="rounded border border-line bg-inset px-1.5">S</kbd> Superbuild ·{" "}
-                  <kbd className="rounded border border-line bg-inset px-1.5">→</kbd> Build
+                  <kbd className="rounded-md border border-line/80 bg-surface px-1.5">←</kbd> Pass ·{" "}
+                  <kbd className="rounded-md border border-line/80 bg-surface px-1.5">S</kbd> Superbuild ·{" "}
+                  <kbd className="rounded-md border border-line/80 bg-surface px-1.5">→</kbd> Build
                 </span>
                 <span>
                   Candidate {index + 1} of {cards.length}
@@ -278,7 +278,7 @@ export function DiscoverPage() {
           <Card>
             <div className="mb-4 flex items-center justify-between">
               <h3 className="text-[15px] font-bold">Match requests</h3>
-              <span className="rounded-full border border-ring/40 bg-primary-soft px-2 py-0.5 font-mono text-[11px] font-bold text-primary-deep">
+              <span className="rounded-full bg-primary-soft px-2 py-0.5 text-[11px] font-semibold text-primary-deep">
                 {incomingQ.data?.length ?? 0} inbound
               </span>
             </div>
@@ -287,12 +287,12 @@ export function DiscoverPage() {
             ) : (
               <div className="flex flex-col gap-3">
                 {incomingQ.data.slice(0, 3).map((r) => (
-                  <div key={r.swipe_id} className="rounded-xl border border-line p-3">
+                  <div key={r.swipe_id} className="rounded-2xl border border-line/80 bg-inset/40 p-3">
                     <div className="flex items-center gap-2">
                       <Avatar src={r.from.avatar_url} name={r.from.full_name} size="sm" />
                       <div className="min-w-0">
                         <div className="truncate text-[13px] font-semibold">{r.from.full_name}</div>
-                        <div className="font-mono text-[11px] text-sage-deep">{Math.round(r.compatibility_score)}% · {relativeTime(r.created_at)}</div>
+                        <div className="text-[11px] text-sage-deep">{Math.round(r.compatibility_score)}% · {relativeTime(r.created_at)}</div>
                       </div>
                     </div>
                     {r.note ? <p className="mt-2 text-[12px] italic text-muted">“{r.note}”</p> : null}
@@ -313,17 +313,17 @@ export function DiscoverPage() {
             )}
           </Card>
 
-          <Card className="bg-inset">
-            <div className="mb-3 font-mono text-[10px] uppercase tracking-wider text-faint">Open projects</div>
+          <Card className="bg-inset/50">
+            <div className="mb-3 text-[10px] font-semibold uppercase tracking-[0.08em] text-faint">Open projects</div>
             {(browseQ.data ?? []).slice(0, 3).map((p) => (
               <Link
                 key={p.id}
                 to={`/projects/${p.id}`}
-                className="mb-2 block rounded-xl border border-line bg-surface p-3 last:mb-0 hover:border-line-strong"
+                className="mb-2 block rounded-2xl border border-line/80 bg-surface p-3 last:mb-0 hover:border-line-strong"
               >
                 <div className="flex justify-between gap-2">
                   <h4 className="text-[13px] font-bold">{p.title}</h4>
-                  <span className="font-mono text-[10px] text-faint">{p.stage}</span>
+                  <span className="text-[10px] font-medium uppercase tracking-wide text-faint">{p.stage}</span>
                 </div>
                 <p className="mt-1 line-clamp-2 text-[12px] text-muted">{p.description}</p>
               </Link>
@@ -346,7 +346,7 @@ export function DiscoverPage() {
       <Modal open={pitchOpen} onClose={() => setPitchOpen(false)} title="Add a note with this Superbuild">
         <p className="mb-3 text-[13px] text-muted">Optional — a short pitch helps the other person decide. Superbuilds are limited each week.</p>
         <textarea
-          className="min-h-[100px] w-full rounded-lg border border-line bg-inset p-3 text-[14px] outline-none focus:border-primary focus:bg-surface"
+          className="min-h-[100px] w-full rounded-2xl border border-line/80 bg-inset/50 p-3 text-[14px] outline-none focus:border-primary focus:bg-surface"
           maxLength={500}
           value={note}
           onChange={(e) => setNote(e.target.value)}
@@ -470,7 +470,7 @@ function Multi({
             key={i.id}
             type="button"
             onClick={() => onToggle(i.id)}
-            className={`rounded-full border px-2.5 py-0.5 font-mono text-[11px] ${selected.includes(i.id) ? "border-ring bg-primary-soft text-primary-deep" : "border-line text-muted"}`}
+            className={`rounded-full border px-2.5 py-0.5 text-[11px] font-medium ${selected.includes(i.id) ? "border-transparent bg-primary-soft text-primary-deep" : "border-line/80 text-muted"}`}
           >
             {i.name}
           </button>

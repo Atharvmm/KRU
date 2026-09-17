@@ -111,7 +111,7 @@ function CreateTeam({ open, onClose }: { open: boolean; onClose: () => void }) {
         </Field>
         <Field label="Link a project (optional)">
           <select
-            className="h-11 w-full rounded-lg border border-line bg-inset px-3"
+            className="h-11 w-full rounded-2xl border border-input bg-surface px-3.5"
             value={projectId}
             onChange={(e) => setProjectId(e.target.value ? Number(e.target.value) : "")}
           >
@@ -125,7 +125,7 @@ function CreateTeam({ open, onClose }: { open: boolean; onClose: () => void }) {
         </Field>
         <Field label="Link a hackathon (optional)">
           <select
-            className="h-11 w-full rounded-lg border border-line bg-inset px-3"
+            className="h-11 w-full rounded-2xl border border-input bg-surface px-3.5"
             value={hackathonId}
             onChange={(e) => setHackathonId(e.target.value ? Number(e.target.value) : "")}
           >
@@ -265,7 +265,7 @@ export function WorkspaceBoardPage() {
             </div>
             <div className="flex gap-4 overflow-x-auto pb-4">
               {b.columns.map((col) => (
-                <div key={col.id} className="w-72 shrink-0 rounded-2xl border border-line bg-inset p-3">
+                <div key={col.id} className="w-72 shrink-0 rounded-[1.35rem] border border-line/80 bg-inset/70 p-3">
                   <div className="mb-2 flex items-center justify-between">
                     <h3 className="text-[13px] font-semibold">{col.name}</h3>
                     <button
@@ -325,13 +325,13 @@ function KanbanItem({
 }) {
   const qc = useQueryClient();
   return (
-    <div className="rounded-xl border border-line bg-surface p-3 shadow-sm">
+    <div className="rounded-2xl border border-line/80 bg-surface p-3 shadow-[var(--shadow-card)]">
       <div className="text-[13px] font-medium">{card.title}</div>
       {card.description ? <p className="mt-1 text-[12px] text-muted">{card.description}</p> : null}
       <div className="mt-2 flex items-center justify-between gap-2">
         <Chip>{card.priority}</Chip>
         <select
-          className="max-w-[120px] rounded border border-line bg-inset text-[11px]"
+          className="max-w-[120px] rounded-full border border-line/80 bg-inset px-2 text-[11px]"
           value={card.column_id}
           onChange={async (e) => {
             await workspaceApi.updateCard(card.id, { column_id: Number(e.target.value) });
@@ -346,7 +346,7 @@ function KanbanItem({
         </select>
       </div>
       <select
-        className="mt-2 w-full rounded border border-line bg-inset text-[11px]"
+        className="mt-2 w-full rounded-full border border-line/80 bg-inset px-2 text-[11px]"
         value={card.assignee_id ?? ""}
         onChange={async (e) => {
           await workspaceApi.updateCard(card.id, { assignee_id: e.target.value ? Number(e.target.value) : 0 });

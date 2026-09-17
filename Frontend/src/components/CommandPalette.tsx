@@ -63,14 +63,14 @@ export function CommandPalette({
         value={q}
         onChange={(e) => setQ(e.target.value)}
         placeholder="Pages, hackathons, projects…"
-        className="mb-3 h-11 w-full rounded-lg border border-line bg-inset px-3 text-[14px] outline-none focus:border-primary focus:bg-surface focus:ring-[3px] focus:ring-primary/12"
+        className="mb-3 h-11 w-full rounded-2xl border border-line/80 bg-surface px-3.5 text-[14px] outline-none focus:border-primary focus:ring-[4px] focus:ring-primary/12"
       />
       <ul className="max-h-72 overflow-y-auto">
         {items.length === 0 ? <li className="px-2 py-6 text-center text-[13px] text-muted">Nothing matches.</li> : null}
         {items.map((item) => (
           <li key={item.to}>
             <button
-              className="w-full rounded-lg px-3 py-2 text-left text-[14px] hover:bg-recessed"
+              className="w-full rounded-xl px-3 py-2.5 text-left text-[14px] hover:bg-inset"
               onClick={() => {
                 nav(item.to);
                 onClose();

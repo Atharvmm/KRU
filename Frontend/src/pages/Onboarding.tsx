@@ -111,7 +111,7 @@ export function OnboardingPage() {
   return (
     <div className="grain min-h-screen bg-canvas px-4 py-10">
       <div className="mx-auto max-w-2xl">
-        <p className="font-mono text-[11px] uppercase tracking-wider text-faint">Set up your builder card</p>
+        <p className="text-[11px] font-semibold uppercase tracking-[0.12em] text-faint">Set up your builder card</p>
         <h1 className="mt-1 text-[28px] font-semibold tracking-tight">Tell KRU who you are</h1>
         <p className="mt-2 text-[14px] text-muted">
           Discovery only shows complete profiles. You need a bio, at least one skill, and one role.
@@ -125,7 +125,7 @@ export function OnboardingPage() {
           Step {step + 1} of {steps.length} · {steps[step]}
         </p>
 
-        <div className="mt-6 rounded-2xl border border-line bg-surface p-6 shadow-[var(--shadow-card)]">
+        <div className="mt-6 rounded-[1.5rem] border border-line/80 bg-surface p-6 shadow-[var(--shadow-card)]">
           {step === 0 ? (
             <div className="flex flex-col gap-4">
               <Field label="Headline">
@@ -251,8 +251,8 @@ function TagPicker({
               type="button"
               onClick={() => toggle(i.id)}
               className={cn(
-                "rounded-full border px-3 py-1 font-mono text-[12px]",
-                on ? "border-ring bg-primary-soft text-primary-deep" : "border-line bg-inset text-muted",
+                "rounded-full border px-3 py-1 text-[12px] font-medium",
+                on ? "border-transparent bg-primary-soft text-primary-deep" : "border-line/80 bg-inset text-muted",
               )}
             >
               {i.name}

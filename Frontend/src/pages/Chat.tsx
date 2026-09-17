@@ -32,7 +32,7 @@ export function ChatPage() {
 
   return (
     <div className="flex min-h-[calc(100vh-4rem)] flex-col lg:flex-row">
-      <aside className="w-full shrink-0 border-b border-line lg:w-[340px] lg:border-r lg:border-b-0">
+      <aside className="w-full shrink-0 border-b border-line/70 bg-surface/40 lg:w-[340px] lg:border-r lg:border-b-0">
         <div className="flex items-center justify-between px-4 py-4">
           <h1 className="text-[16px] font-semibold">Chat</h1>
           <div className="flex gap-1">
@@ -51,7 +51,7 @@ export function ChatPage() {
               onClick={() => setMode(m)}
               className={cn(
                 "rounded-full border px-2.5 py-1 text-[11px] font-medium",
-                mode === m ? "border-ring bg-primary-soft text-primary-deep" : "border-line text-muted",
+                mode === m ? "border-transparent bg-primary-soft text-primary-deep" : "border-line/80 text-muted hover:bg-inset",
               )}
             >
               {m || "All"}
@@ -60,7 +60,7 @@ export function ChatPage() {
         </div>
         {pending.length ? (
           <div className="px-3 pb-2">
-            <div className="mb-1 font-mono text-[10px] uppercase text-faint">Invites</div>
+            <div className="mb-1 text-[10px] font-semibold uppercase tracking-[0.08em] text-faint">Invites</div>
             {pending.map((c) => (
               <InviteRow key={c.id} conv={c} />
             ))}
@@ -75,13 +75,13 @@ export function ChatPage() {
             <Link
               key={c.id}
               to={`/chat/${c.id}`}
-              className={cn("flex items-center gap-3 px-4 py-3 hover:bg-recessed", selected === c.id && "bg-recessed")}
+              className={cn("flex items-center gap-3 px-4 py-3 hover:bg-recessed/70", selected === c.id && "bg-recessed/80")}
             >
               <Avatar src={other(c, user?.id)?.avatar_url} name={titleOf(c, user?.id)} size="sm" className="rounded-full" />
               <div className="min-w-0 flex-1">
                 <div className="flex justify-between gap-2">
                   <span className="truncate text-[14px] font-semibold">{titleOf(c, user?.id)}</span>
-                  <span className="shrink-0 font-mono text-[10px] text-faint">{relativeTime(c.last_message_at)}</span>
+                  <span className="shrink-0 text-[10px] text-faint">{relativeTime(c.last_message_at)}</span>
                 </div>
               <div className="truncate text-[12px] text-muted">
                 {c.last_message?.type === "system" && c.last_message.body.startsWith("You matched!")
@@ -124,7 +124,7 @@ function titleOf(c: Conversation | undefined, me?: number) {
 function InviteRow({ conv }: { conv: Conversation }) {
   const qc = useQueryClient();
   return (
-    <div className="mb-2 rounded-xl border border-line bg-surface p-3">
+    <div className="mb-2 rounded-2xl border border-line/80 bg-surface p-3">
       <div className="text-[13px] font-semibold">{conv.title ?? "Group invite"}</div>
       <div className="mt-2 flex gap-2">
         <Button
@@ -199,7 +199,7 @@ function Thread({ id }: { id: number }) {
 
   return (
     <div className="flex h-[calc(100vh-8rem)] flex-col lg:h-[calc(100vh-4rem)]">
-      <header className="flex items-center justify-between border-b border-line px-4 py-3">
+      <header className="flex items-center justify-between border-b border-line/70 px-4 py-3">
         <div>
           <div className="font-semibold">{name}</div>
           <div className="text-[12px] capitalize text-muted">{conv.data?.match_mode || conv.data?.type}</div>
@@ -226,8 +226,8 @@ function Thread({ id }: { id: number }) {
             <div key={m.id} className={cn("flex", mine ? "justify-end" : "justify-start")}>
               <div
                 className={cn(
-                  "max-w-[80%] rounded-2xl px-3.5 py-2 text-[14px] leading-5",
-                  mine ? "bg-primary text-on-primary" : "bg-inset text-ink",
+                  "max-w-[80%] rounded-[1.15rem] px-3.5 py-2 text-[14px] leading-5",
+                  mine ? "bg-primary text-on-primary shadow-[0_8px_18px_-10px_rgba(240,109,42,0.7)]" : "bg-inset text-ink",
                 )}
               >
                 {!mine && conv.data?.type !== "direct" ? (
@@ -246,14 +246,14 @@ function Thread({ id }: { id: number }) {
             <button
               key={p}
               onClick={() => send(undefined, p, "pitch_prompt")}
-              className="shrink-0 rounded-full border border-line bg-surface px-3 py-1 text-[12px] text-muted hover:text-ink"
+              className="shrink-0 rounded-full border border-line/80 bg-surface px-3 py-1 text-[12px] text-muted hover:bg-inset hover:text-ink"
             >
               {p.slice(0, 42)}…
             </button>
           ))}
         </div>
       ) : null}
-      <form onSubmit={send} className="flex gap-2 border-t border-line p-3">
+      <form onSubmit={send} className="flex gap-2 border-t border-line/70 bg-surface/50 p-3">
         <input
           value={text}
           onChange={(e) => {
@@ -261,7 +261,7 @@ function Thread({ id }: { id: number }) {
             sock.typing(id);
           }}
           placeholder="Message"
-          className="h-11 flex-1 rounded-lg border border-line bg-inset px-3 text-[14px] outline-none focus:border-primary focus:bg-surface"
+          className="h-11 flex-1 rounded-full border border-line/80 bg-surface px-4 text-[14px] outline-none focus:border-primary focus:ring-[4px] focus:ring-ring/15"
         />
         <Button type="submit" disabled={!text.trim()}>
           <Send size={16} />

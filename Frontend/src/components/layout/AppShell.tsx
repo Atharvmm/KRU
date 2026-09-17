@@ -42,11 +42,11 @@ export function AppShell() {
   return (
     <ChatSocketProvider enabled={isAuthed}>
     <div className="grain min-h-screen bg-canvas text-ink">
-      <header className="sticky top-0 z-50 border-b border-line/70 bg-canvas/90 backdrop-blur-md">
+      <header className="sticky top-0 z-50 border-b border-line/40 bg-canvas/70 backdrop-blur-xl">
         <div className="mx-auto flex h-16 max-w-[1560px] items-center justify-between gap-4 px-4 sm:px-6">
           <div className="flex min-w-0 items-center gap-6">
             <Logo />
-            <nav className="hidden items-center gap-1 rounded-xl border border-line/60 bg-inset p-1 xl:flex">
+            <nav className="hidden items-center gap-0.5 rounded-full border border-line/60 bg-surface/80 p-1 shadow-[var(--shadow-card)] xl:flex">
               {links.map((l) => {
                 const active = loc.pathname === l.to || loc.pathname.startsWith(l.to + "/");
                 return (
@@ -54,15 +54,15 @@ export function AppShell() {
                     key={l.to}
                     to={l.to}
                     className={cn(
-                      "flex items-center gap-1.5 rounded-lg px-3.5 py-1.5 text-[13px] font-medium transition",
+                      "flex items-center gap-1.5 rounded-full px-3.5 py-1.5 text-[13px] font-medium",
                       active
-                        ? "border border-ring/40 bg-surface text-primary-deep shadow-sm"
-                        : "text-muted hover:bg-line/40 hover:text-ink",
+                        ? "bg-primary-soft text-primary-deep shadow-sm"
+                        : "text-muted hover:bg-inset hover:text-ink",
                     )}
                   >
                     {l.label}
                     {l.to === "/matches" && incoming > 0 ? (
-                      <span className="rounded-full bg-primary-soft px-1.5 font-mono text-[11px] font-semibold text-primary-deep">
+                      <span className="rounded-full bg-primary/15 px-1.5 text-[11px] font-semibold text-primary-deep">
                         {incoming}
                       </span>
                     ) : null}
@@ -75,27 +75,27 @@ export function AppShell() {
           <div className="flex items-center gap-2 sm:gap-3">
             <button
               onClick={() => setCmd(true)}
-              className="hidden h-9 w-56 items-center gap-2 rounded-lg border border-line bg-surface px-3 text-[13px] text-faint lg:flex"
+              className="hidden h-9 w-56 items-center gap-2 rounded-full border border-line/80 bg-surface/90 px-3 text-[13px] text-faint shadow-[var(--shadow-card)] lg:flex"
             >
               <Search size={16} />
               <span className="flex-1 text-left">Search…</span>
-              <kbd className="rounded border border-line bg-inset px-1.5 font-mono text-[11px]">⌘K</kbd>
+              <kbd className="rounded-md border border-line/80 bg-inset px-1.5 font-mono text-[11px]">⌘K</kbd>
             </button>
             <button
               onClick={() => navigate("/notifications")}
-              className="relative rounded-lg p-2 text-muted hover:bg-inset hover:text-ink"
+              className="relative rounded-full p-2 text-muted hover:bg-inset hover:text-ink"
               aria-label="Notifications"
             >
               <Bell size={20} />
-              {unread > 0 ? <span className="absolute top-2 right-2 h-2 w-2 rounded-full bg-primary" /> : null}
+              {unread > 0 ? <span className="absolute top-2 right-2 h-2 w-2 rounded-full bg-primary ring-2 ring-canvas" /> : null}
             </button>
             <button
               onClick={() => navigate("/profile")}
-              className="flex items-center gap-2 rounded-lg p-1 hover:bg-inset"
+              className="flex items-center gap-2 rounded-full p-1 hover:bg-inset"
             >
               <Avatar src={profile?.avatar_url} name={profile?.full_name} size="sm" className="rounded-full" />
               {profile?.is_pro ? (
-                <span className="hidden rounded bg-primary-soft px-2 py-0.5 font-mono text-[11px] font-semibold text-primary-deep sm:inline">
+                <span className="hidden rounded-full bg-primary-soft px-2 py-0.5 text-[11px] font-semibold tracking-wide text-primary-deep sm:inline">
                   PRO
                 </span>
               ) : null}
@@ -108,8 +108,8 @@ export function AppShell() {
         <Outlet />
       </main>
 
-      <nav className="fixed bottom-0 left-0 right-0 z-50 border-t border-line bg-canvas/95 backdrop-blur xl:hidden">
-        <div className="mx-auto grid max-w-xl grid-cols-5 px-2 py-1">
+      <nav className="fixed bottom-0 left-0 right-0 z-50 border-t border-line/60 bg-canvas/80 shadow-[0_-12px_40px_-20px_rgba(44,41,38,0.18)] backdrop-blur-xl xl:hidden">
+        <div className="mx-auto grid max-w-xl grid-cols-5 px-2 py-1.5">
           {links.slice(0, 5).map((l) => {
             const Icon = l.icon;
             const active = loc.pathname === l.to || loc.pathname.startsWith(l.to + "/");
@@ -118,7 +118,7 @@ export function AppShell() {
                 key={l.to}
                 to={l.to}
                 className={cn(
-                  "flex min-h-11 flex-col items-center justify-center gap-0.5 text-[10px] font-medium",
+                  "flex min-h-11 flex-col items-center justify-center gap-0.5 rounded-2xl text-[10px] font-medium",
                   active ? "text-primary-deep" : "text-muted",
                 )}
               >

@@ -36,22 +36,22 @@ export function MatchesPage() {
             onClick={() => setMode(m)}
             className={cn(
               "rounded-full border px-3 py-1 text-[12px] font-medium",
-              mode === m ? "border-ring bg-primary-soft text-primary-deep" : "border-line text-muted",
+              mode === m ? "border-transparent bg-primary-soft text-primary-deep" : "border-line/80 text-muted hover:bg-inset",
             )}
           >
             {m === "" ? "All" : m === "project" ? "Projects" : "Hackathons"}
           </button>
         ))}
       </div>
-      <div className="mt-4 flex gap-1 rounded-xl border border-line bg-inset p-1 w-fit">
+      <div className="mt-4 flex w-fit gap-1 rounded-full border border-line/70 bg-surface/80 p-1 shadow-[var(--shadow-card)]">
         <button
-          className={cn("rounded-lg px-4 py-1.5 text-[13px] font-medium", tab === "incoming" ? "bg-surface shadow-sm" : "text-muted")}
+          className={cn("rounded-full px-4 py-1.5 text-[13px] font-medium", tab === "incoming" ? "bg-primary-soft text-primary-deep shadow-sm" : "text-muted hover:text-ink")}
           onClick={() => setTab("incoming")}
         >
           Requests ({incoming.data?.length ?? 0})
         </button>
         <button
-          className={cn("rounded-lg px-4 py-1.5 text-[13px] font-medium", tab === "matched" ? "bg-surface shadow-sm" : "text-muted")}
+          className={cn("rounded-full px-4 py-1.5 text-[13px] font-medium", tab === "matched" ? "bg-primary-soft text-primary-deep shadow-sm" : "text-muted hover:text-ink")}
           onClick={() => setTab("matched")}
         >
           Mutual ({matches.data?.length ?? 0})
@@ -155,7 +155,7 @@ function IncomingCard({
         <span>{relativeTime(created)}</span>
       </div>
       <BuilderCard card={from} score={score} compact />
-      {note ? <p className="mt-4 rounded-xl bg-inset p-3 text-[13px] italic">“{note}”</p> : null}
+      {note ? <p className="mt-4 rounded-2xl bg-inset/70 p-3 text-[13px] italic">“{note}”</p> : null}
       <div className="mt-5 flex gap-2">
         <Button className="flex-1" onClick={() => accept.mutate()} disabled={accept.isPending}>
           Match

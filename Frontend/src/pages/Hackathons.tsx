@@ -35,7 +35,7 @@ export function HackathonsPage() {
                 {h.joined ? <Chip tone="sage">Joined</Chip> : <Chip>{h.status}</Chip>}
               </div>
               <p className="mt-2 line-clamp-3 text-[13px] leading-5 text-muted">{h.description}</p>
-              <p className="mt-3 font-mono text-[11px] text-faint">
+              <p className="mt-3 text-[11px] font-medium text-faint">
                 {formatRange(h.starts_at, h.ends_at)} · {h.participant_count} builders
               </p>
             </Card>
@@ -164,7 +164,7 @@ export function HackathonDetailPage() {
       <h2 className="mt-10 text-[16px] font-semibold">Participants</h2>
       <div className="mt-3 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
         {people.data?.map((p) => (
-          <Link key={p.user_id} to={`/people/${p.user_id}`} className="flex items-center gap-3 rounded-xl border border-line bg-surface p-3 hover:border-line-strong">
+          <Link key={p.user_id} to={`/people/${p.user_id}`} className="flex items-center gap-3 rounded-2xl border border-line/80 bg-surface p-3 hover:border-line-strong">
             <Avatar src={p.avatar_url} name={p.full_name} size="sm" />
             <div>
               <div className="text-[14px] font-semibold">{p.full_name}</div>

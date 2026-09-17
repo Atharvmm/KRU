@@ -95,7 +95,7 @@ export function AuthFrame({
   return (
     <div className="grain flex min-h-screen flex-col items-center bg-canvas px-4 py-10">
       <Logo />
-      <div className="mt-10 w-full max-w-md rounded-2xl border border-line bg-surface p-6 shadow-[var(--shadow-card)] sm:p-8">
+      <div className="mt-10 w-full max-w-md rounded-[1.5rem] border border-line/80 bg-surface p-6 shadow-[var(--shadow-float)] sm:p-8">
         <h1 className="text-[22px] font-semibold tracking-tight">{title}</h1>
         <p className="mt-1 text-[14px] text-muted">{subtitle}</p>
         <div className="mt-6">{children}</div>

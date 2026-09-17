@@ -5,7 +5,7 @@ import { Button } from "@/components/ui/Button";
 export function LandingPage() {
   return (
     <div className="grain min-h-screen bg-canvas">
-      <header className="mx-auto flex max-w-6xl items-center justify-between px-5 py-5">
+      <header className="mx-auto flex max-w-6xl items-center justify-between px-5 py-6">
         <Logo />
         <div className="flex items-center gap-2">
           <Link to="/login">
@@ -17,10 +17,10 @@ export function LandingPage() {
         </div>
       </header>
       <main className="mx-auto max-w-6xl px-5 pb-20 pt-10 sm:pt-16">
-        <p className="font-mono text-[11px] font-semibold uppercase tracking-[0.1em] text-primary-deep">
+        <p className="text-[11px] font-semibold uppercase tracking-[0.14em] text-primary-deep">
           Collaboration matching
         </p>
-        <h1 className="mt-3 max-w-3xl text-[32px] font-extrabold leading-[38px] tracking-[-0.07em] text-ink sm:text-[44px] sm:leading-[52px]">
+        <h1 className="mt-3 max-w-3xl text-[32px] font-extrabold leading-[38px] tracking-[-0.05em] text-ink sm:text-[46px] sm:leading-[54px]">
           Find the teammates you’d actually ship with.
         </h1>
         <p className="mt-4 max-w-xl text-[16px] leading-[26px] text-muted">
@@ -43,7 +43,7 @@ export function LandingPage() {
             { t: "Match", d: "A like only becomes a conversation when both people opt in. Incoming requests live in one inbox." },
             { t: "Build", d: "Chat, group rooms, and a team kanban — so the work doesn’t scatter across five tools." },
           ].map((x) => (
-            <div key={x.t} className="rounded-2xl border border-line bg-surface p-6 shadow-[var(--shadow-card)]">
+            <div key={x.t} className="rounded-[1.35rem] border border-line/80 bg-surface p-6 shadow-[var(--shadow-card)]">
               <h2 className="text-[18px] font-semibold">{x.t}</h2>
               <p className="mt-2 text-[14px] leading-6 text-muted">{x.d}</p>
             </div>

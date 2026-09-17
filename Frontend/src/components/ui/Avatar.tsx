@@ -18,7 +18,7 @@ export function Avatar({
   return (
     <div
       className={cn(
-        "relative shrink-0 overflow-hidden rounded-2xl bg-inset ring-1 ring-line",
+        "relative shrink-0 overflow-hidden rounded-2xl bg-inset ring-1 ring-line/80",
         size === "sm" && "rounded-lg",
         sizes[size],
         className,

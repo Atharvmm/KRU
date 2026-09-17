@@ -25,7 +25,7 @@ export function NotificationsPage() {
       </div>
       {q.isLoading ? <Spinner /> : null}
       {!items.length && !q.isLoading ? <Empty title="You’re all caught up" /> : null}
-      <ul className="divide-y divide-line rounded-2xl border border-line bg-surface">
+      <ul className="divide-y divide-line/80 overflow-hidden rounded-[1.35rem] border border-line/80 bg-surface shadow-[var(--shadow-card)]">
         {items.map((n) => (
           <li key={n.id}>
             <button
@@ -39,7 +39,7 @@ export function NotificationsPage() {
             >
               <div className="text-[14px] font-semibold">{n.title}</div>
               {n.body ? <p className="text-[13px] text-muted">{n.body}</p> : null}
-              <span className="mt-1 font-mono text-[11px] text-faint">{relativeTime(n.created_at)}</span>
+              <span className="mt-1 text-[11px] text-faint">{relativeTime(n.created_at)}</span>
             </button>
           </li>
         ))}

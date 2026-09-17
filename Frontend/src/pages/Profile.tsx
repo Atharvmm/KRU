@@ -181,7 +181,7 @@ export function ProfilePage() {
                     href={mediaUrl(profile.resume_url)}
                     target="_blank"
                     rel="noreferrer"
-                    className="inline-flex items-center gap-1.5 rounded-lg border border-line bg-surface px-3 py-2 text-[12px] font-medium hover:bg-inset"
+                    className="inline-flex items-center gap-1.5 rounded-full border border-line/80 bg-surface px-3 py-2 text-[12px] font-medium hover:bg-inset"
                   >
                     <FileText size={14} />
                     View current resume
@@ -275,7 +275,7 @@ function Pills({
               key={i.id}
               type="button"
               onClick={() => onChange(on ? selected.filter((x) => x !== i.id) : [...selected, i.id])}
-              className={`rounded-full border px-2.5 py-0.5 font-mono text-[11px] ${on ? "border-ring bg-primary-soft text-primary-deep" : "border-line text-muted"}`}
+              className={`rounded-full border px-2.5 py-0.5 text-[11px] font-medium ${on ? "border-transparent bg-primary-soft text-primary-deep" : "border-line/80 text-muted"}`}
             >
               {i.name}
             </button>

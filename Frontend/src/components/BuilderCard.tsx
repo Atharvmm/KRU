@@ -15,17 +15,17 @@ function ScoreBar({ breakdown, score }: { breakdown?: ScoreBreakdown; score?: nu
   const time = (breakdown?.availability ?? 0) + (breakdown?.experience ?? 0) + (breakdown?.location ?? 0);
   const total = skills + goals + time || 1;
   return (
-    <div className="min-w-[170px] rounded-xl border border-line bg-inset/60 p-4">
+    <div className="min-w-[170px] rounded-2xl border border-line/80 bg-inset/50 p-4">
       <div className="flex items-baseline gap-1.5">
         <span className="text-3xl font-extrabold tracking-tight text-primary-deep">{Math.round(score)}%</span>
-        <span className="font-mono text-[10px] font-semibold uppercase tracking-wider text-faint">Affinity</span>
+        <span className="text-[10px] font-semibold uppercase tracking-[0.08em] text-faint">Affinity</span>
       </div>
       <div className="mt-2 h-2 w-full overflow-hidden rounded-full bg-line flex">
         <div className="h-full bg-primary-deep" style={{ width: `${(skills / total) * 100}%` }} />
         <div className="h-full bg-primary" style={{ width: `${(goals / total) * 100}%` }} />
         <div className="h-full bg-amber" style={{ width: `${(time / total) * 100}%` }} />
       </div>
-      <div className="mt-1.5 flex justify-between font-mono text-[10px] text-faint">
+      <div className="mt-1.5 flex justify-between text-[10px] font-medium text-faint">
         <span className="text-primary-deep">Skills</span>
         <span className="text-primary-deep">Goals</span>
         <span className="text-amber-deep">Fit</span>
@@ -59,7 +59,7 @@ export function BuilderCard({
                 {card.full_name}
               </Link>
               {card.is_pro ? (
-                <span className="rounded font-mono text-[11px] font-semibold text-primary-deep bg-primary-soft border border-primary/25 px-2 py-0.5">
+                <span className="rounded-full bg-primary-soft px-2 py-0.5 text-[11px] font-semibold text-primary-deep">
                   PRO
                 </span>
               ) : null}
@@ -89,7 +89,7 @@ export function BuilderCard({
 
       {card.roles?.length ? (
         <div>
-          <div className="mb-2 font-mono text-[11px] uppercase tracking-wider text-faint">Roles</div>
+          <div className="mb-2 text-[11px] font-semibold uppercase tracking-[0.08em] text-faint">Roles</div>
           <div className="flex flex-wrap gap-2">
             {card.roles.map((r) => (
               <Chip key={r.id} tone="primary">
@@ -102,7 +102,7 @@ export function BuilderCard({
 
       {card.skills?.length ? (
         <div>
-          <div className="mb-2 font-mono text-[11px] uppercase tracking-wider text-faint">Skills</div>
+          <div className="mb-2 text-[11px] font-semibold uppercase tracking-[0.08em] text-faint">Skills</div>
           <div className="flex flex-wrap gap-2">
             {card.skills.map((s) => (
               <Chip key={s.id}>#{s.name}</Chip>
@@ -113,7 +113,7 @@ export function BuilderCard({
 
       {card.interests?.length ? (
         <div>
-          <div className="mb-2 font-mono text-[11px] uppercase tracking-wider text-faint">Interests</div>
+          <div className="mb-2 text-[11px] font-semibold uppercase tracking-[0.08em] text-faint">Interests</div>
           <div className="flex flex-wrap gap-2">
             {card.interests.map((s) => (
               <Chip key={s.id} tone="amber">
@@ -125,7 +125,7 @@ export function BuilderCard({
       ) : null}
 
       {card.commitments?.length ? (
-        <div className="rounded-xl border border-amber/30 bg-amber-soft/50 p-3 text-[13px]">
+        <div className="rounded-2xl border border-amber/30 bg-amber-soft/50 p-3 text-[13px]">
           <div className="font-semibold text-amber-deep">Currently committed</div>
           {card.commitments.map((c, i) => (
             <div key={i} className="mt-1 text-muted">
@@ -141,23 +141,23 @@ export function BuilderCard({
             href={mediaUrl(card.resume_url)}
             target="_blank"
             rel="noreferrer"
-            className="inline-flex h-9 items-center rounded-lg border border-line bg-surface px-3 text-[12px] font-medium hover:bg-inset"
+            className="inline-flex h-9 items-center rounded-full border border-line/80 bg-surface px-3 text-[12px] font-medium hover:bg-inset"
           >
             View resume
           </a>
         ) : null}
         {card.github_url ? (
-          <a href={card.github_url} target="_blank" rel="noreferrer" className="rounded-lg border border-line p-2 text-muted hover:text-ink">
+          <a href={card.github_url} target="_blank" rel="noreferrer" className="rounded-full border border-line/80 p-2 text-muted hover:bg-inset hover:text-ink">
             <Github size={16} />
           </a>
         ) : null}
         {card.linkedin_url ? (
-          <a href={card.linkedin_url} target="_blank" rel="noreferrer" className="rounded-lg border border-line p-2 text-muted hover:text-ink">
+          <a href={card.linkedin_url} target="_blank" rel="noreferrer" className="rounded-full border border-line/80 p-2 text-muted hover:bg-inset hover:text-ink">
             <Linkedin size={16} />
           </a>
         ) : null}
         {card.portfolio_url ? (
-          <a href={card.portfolio_url} target="_blank" rel="noreferrer" className="rounded-lg border border-line p-2 text-muted hover:text-ink">
+          <a href={card.portfolio_url} target="_blank" rel="noreferrer" className="rounded-full border border-line/80 p-2 text-muted hover:bg-inset hover:text-ink">
             <Globe size={16} />
           </a>
         ) : null}

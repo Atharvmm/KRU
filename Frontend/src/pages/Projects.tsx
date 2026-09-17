@@ -64,7 +64,7 @@ function ProjectCard({
 }) {
   return (
     <Link to={`/projects/${id}`} className="block">
-      <Card className="h-full hover:border-line-strong">
+            <Card className="h-full transition hover:border-line-strong">
         <div className="flex items-start justify-between gap-2">
           <h2 className="text-[16px] font-semibold">{title}</h2>
           <Chip>{stage}</Chip>
@@ -149,7 +149,7 @@ function CreateProject({ open, onClose }: { open: boolean; onClose: () => void }
               key={r.id}
               type="button"
               onClick={() => setRoleIds((s) => (s.includes(r.id) ? s.filter((x) => x !== r.id) : [...s, r.id]))}
-              className={`rounded-full border px-3 py-1 font-mono text-[12px] ${roleIds.includes(r.id) ? "border-ring bg-primary-soft text-primary-deep" : "border-line"}`}
+              className={`rounded-full border px-3 py-1 text-[12px] font-medium ${roleIds.includes(r.id) ? "border-transparent bg-primary-soft text-primary-deep" : "border-line/80"}`}
             >
               {r.name}
             </button>
@@ -162,7 +162,7 @@ function CreateProject({ open, onClose }: { open: boolean; onClose: () => void }
               key={r.id}
               type="button"
               onClick={() => setInterestIds((s) => (s.includes(r.id) ? s.filter((x) => x !== r.id) : [...s, r.id]))}
-              className={`rounded-full border px-3 py-1 font-mono text-[12px] ${interestIds.includes(r.id) ? "border-amber/40 bg-amber-soft text-amber-deep" : "border-line"}`}
+              className={`rounded-full border px-3 py-1 text-[12px] font-medium ${interestIds.includes(r.id) ? "border-amber/35 bg-amber-soft text-amber-deep" : "border-line/80"}`}
             >
               {r.name}
             </button>

@@ -19,7 +19,7 @@ export function ToastProvider({ children }: { children: ReactNode }) {
         {toasts.map((t) => (
           <div
             key={t.id}
-            className={`pointer-events-auto rounded-xl border px-4 py-3 text-sm shadow-[var(--shadow-float)] ${
+            className={`pointer-events-auto rounded-2xl border px-4 py-3 text-sm shadow-[var(--shadow-float)] ${
               t.tone === "err"
                 ? "border-danger/30 bg-danger-soft text-danger"
                 : t.tone === "ok"

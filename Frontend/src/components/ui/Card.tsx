@@ -13,7 +13,7 @@ export function Card({
   return (
     <div
       className={cn(
-        "rounded-2xl border border-line bg-surface shadow-[var(--shadow-card)]",
+        "rounded-[1.35rem] border border-line/80 bg-surface shadow-[var(--shadow-card)]",
         padded && "p-6",
         className,
       )}
@@ -31,15 +31,15 @@ export function Chip({
   tone?: "default" | "primary" | "sage" | "amber";
 }) {
   const tones = {
-    default: "bg-inset text-muted border-line",
-    primary: "bg-primary-soft text-primary-deep border-primary/25",
-    sage: "bg-sage-soft text-sage-deep border-line",
-    amber: "bg-amber-soft text-amber-deep border-amber/40",
+    default: "bg-inset text-muted border-line/80",
+    primary: "bg-primary-soft text-primary-deep border-primary/20",
+    sage: "bg-sage-soft text-sage-deep border-line/70",
+    amber: "bg-amber-soft text-amber-deep border-amber/35",
   };
   return (
     <span
       className={cn(
-        "inline-flex h-6 items-center gap-1 rounded-full border px-2.5 font-mono text-[12px] font-medium",
+        "inline-flex h-6 items-center gap-1 rounded-full border px-2.5 text-[11px] font-semibold tracking-[0.02em]",
         tones[tone],
       )}
     >
@@ -58,8 +58,8 @@ export function Empty({
   action?: ReactNode;
 }) {
   return (
-    <div className="flex flex-col items-center justify-center gap-2 rounded-2xl border border-dashed border-line bg-inset/40 px-6 py-16 text-center">
-      <h3 className="text-[16px] font-semibold text-ink">{title}</h3>
+    <div className="flex flex-col items-center justify-center gap-2 rounded-[1.5rem] border border-dashed border-line/80 bg-surface/60 px-6 py-16 text-center shadow-[var(--shadow-card)]">
+      <h3 className="text-[16px] font-semibold tracking-tight text-ink">{title}</h3>
       {body ? <p className="max-w-sm text-[14px] leading-6 text-muted">{body}</p> : null}
       {action ? <div className="mt-3">{action}</div> : null}
     </div>

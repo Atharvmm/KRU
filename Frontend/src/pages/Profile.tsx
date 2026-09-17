@@ -43,10 +43,55 @@ export function ProfilePage() {
   const [roleIds, setRoleIds] = useState<number[]>(profile?.roles?.map((r) => r.id) ?? []);
   const [interestIds, setInterestIds] = useState<number[]>(profile?.interests?.map((i) => i.id) ?? []);
   const [busy, setBusy] = useState(false);
+  const [editing, setEditing] = useState(false);
 
   if (!profile) return <Spinner />;
 
+  function loadFromProfile() {
+    setHeadline(profile.headline ?? "");
+    setBio(profile.bio ?? "");
+    setCity(profile.location_city ?? "");
+    setCountry(profile.location_country ?? "");
+    setGithub(profile.github_url ?? "");
+    setLinkedin(profile.linkedin_url ?? "");
+    setPortfolio(profile.portfolio_url ?? "");
+    setExperience(profile.experience_level ?? "intermediate");
+    setLooking(profile.looking_for ?? "both");
+    setIntent(profile.project_intent ?? "want_project");
+    setAvailability(profile.availability ?? "available");
+    setSkillIds(profile.skills?.map((s) => s.id) ?? []);
+    setRoleIds(profile.roles?.map((r) => r.id) ?? []);
+    setInterestIds(profile.interests?.map((i) => i.id) ?? []);
+  }
+
+  function startEdit() {
+    loadFromProfile();
+    setEditing(true);
+  }
+
+  function cancelEdit() {
+    loadFromProfile();
+    setEditing(false);
+  }
+
+  const dirty =
+    headline !== (profile.headline ?? "") ||
+    bio !== (profile.bio ?? "") ||
+    city !== (profile.location_city ?? "") ||
+    country !== (profile.location_country ?? "") ||
+    github !== (profile.github_url ?? "") ||
+    linkedin !== (profile.linkedin_url ?? "") ||
+    portfolio !== (profile.portfolio_url ?? "") ||
+    experience !== (profile.experience_level ?? "intermediate") ||
+    looking !== (profile.looking_for ?? "both") ||
+    intent !== (profile.project_intent ?? "want_project") ||
+    availability !== (profile.availability ?? "available") ||
+    !sameIds(skillIds, profile.skills?.map((s) => s.id) ?? []) ||
+    !sameIds(roleIds, profile.roles?.map((r) => r.id) ?? []) ||
+    !sameIds(interestIds, profile.interests?.map((i) => i.id) ?? []);
+
   async function save() {
+    if (!dirty) return;
     setBusy(true);
     try {
       const body: ProfileUpdate = {
@@ -67,6 +112,7 @@ export function ProfilePage() {
       };
       await profileApi.update(body);
       await refreshProfile();
+      setEditing(false);
       toast("Profile saved", "ok");
     } catch (e) {
       toast(e instanceof ApiError ? e.message : "Could not save", "err");
@@ -91,15 +137,22 @@ export function ProfilePage() {
     <>
     <div className="mx-auto grid max-w-5xl gap-6 px-4 py-8 sm:px-6 lg:grid-cols-[1fr_280px]">
       <div className="space-y-6">
-        <div>
-          <h1 className="text-[22px] font-semibold">Your profile</h1>
-          <p className="text-[14px] text-muted">This is what other builders see when they swipe.</p>
+        <div className="flex flex-wrap items-end justify-between gap-3">
+          <div>
+            <h1 className="text-[22px] font-semibold">Your profile</h1>
+            <p className="text-[14px] text-muted">
+              {editing ? "Update how you show up to other builders." : "This is what other builders see when they swipe."}
+            </p>
+          </div>
+          {!editing ? <Button onClick={startEdit}>Edit profile</Button> : null}
         </div>
+        {!editing ? (
         <Card>
           <BuilderCard card={profile} />
         </Card>
+        ) : (
         <Card className="space-y-4">
-          <h2 className="text-[16px] font-semibold">Edit</h2>
+          <h2 className="text-[16px] font-semibold">Edit profile</h2>
           <Field label="Headline">
             <Input value={headline} onChange={(e) => setHeadline(e.target.value)} />
           </Field>
@@ -204,10 +257,16 @@ export function ProfilePage() {
               </div>
             </Field>
           </div>
-          <Button onClick={save} disabled={busy}>
-            {busy ? "Saving…" : "Save changes"}
-          </Button>
+          <div className="flex flex-wrap gap-2">
+            <Button onClick={save} disabled={busy || !dirty}>
+              {busy ? "Saving…" : "Save changes"}
+            </Button>
+            <Button variant="secondary" onClick={cancelEdit} disabled={busy}>
+              Cancel
+            </Button>
+          </div>
         </Card>
+        )}
       </div>
       <aside className="space-y-4">
         <Card>
@@ -284,6 +343,13 @@ export function ProfilePage() {
     {dialog}
     </>
   );
+}
+
+function sameIds(a: number[], b: number[]) {
+  if (a.length !== b.length) return false;
+  const left = [...a].sort((x, y) => x - y);
+  const right = [...b].sort((x, y) => x - y);
+  return left.every((id, i) => id === right[i]);
 }
 
 function Pills({

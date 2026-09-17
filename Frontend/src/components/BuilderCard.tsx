@@ -4,6 +4,7 @@ import { Link } from "react-router-dom";
 import { Avatar } from "@/components/ui/Avatar";
 import { Chip } from "@/components/ui/Card";
 import { ReportDialog } from "@/components/ReportDialog";
+import { useAuth } from "@/hooks/useAuth";
 import { mediaUrl } from "@/lib/config";
 import { availabilityLabel, experienceLabel, formatRange, intentLabel } from "@/lib/format";
 import type { ProfileCard, ScoreBreakdown } from "@/types/api";
@@ -46,7 +47,10 @@ export function BuilderCard({
   compact?: boolean;
 }) {
   const [report, setReport] = useState(false);
+  const { user } = useAuth();
   const loc = [card.location_city, card.location_country].filter(Boolean).join(", ");
+  const isOwn = user?.id === card.user_id;
+  const hasLinks = Boolean(card.resume_url || card.github_url || card.linkedin_url || card.portfolio_url);
 
   return (
     <div className={compact ? "" : "space-y-6"}>
@@ -135,41 +139,45 @@ export function BuilderCard({
         </div>
       ) : null}
 
-      <div className="flex flex-wrap items-center gap-2">
-        {card.resume_url ? (
-          <a
-            href={mediaUrl(card.resume_url)}
-            target="_blank"
-            rel="noreferrer"
-            className="inline-flex h-9 items-center rounded-full border border-line/80 bg-surface px-3 text-[12px] font-medium hover:bg-inset"
-          >
-            View resume
-          </a>
-        ) : null}
-        {card.github_url ? (
-          <a href={card.github_url} target="_blank" rel="noreferrer" className="rounded-full border border-line/80 p-2 text-muted hover:bg-inset hover:text-ink">
-            <Github size={16} />
-          </a>
-        ) : null}
-        {card.linkedin_url ? (
-          <a href={card.linkedin_url} target="_blank" rel="noreferrer" className="rounded-full border border-line/80 p-2 text-muted hover:bg-inset hover:text-ink">
-            <Linkedin size={16} />
-          </a>
-        ) : null}
-        {card.portfolio_url ? (
-          <a href={card.portfolio_url} target="_blank" rel="noreferrer" className="rounded-full border border-line/80 p-2 text-muted hover:bg-inset hover:text-ink">
-            <Globe size={16} />
-          </a>
-        ) : null}
-        <button
-          type="button"
-          onClick={() => setReport(true)}
-          className="ml-auto inline-flex items-center gap-1 text-[12px] text-muted hover:text-danger"
-        >
-          <Flag size={14} /> Report
-        </button>
-      </div>
-      <ReportDialog userId={card.user_id} open={report} onClose={() => setReport(false)} />
+      {hasLinks || !isOwn ? (
+        <div className="flex flex-wrap items-center gap-2">
+          {card.resume_url ? (
+            <a
+              href={mediaUrl(card.resume_url)}
+              target="_blank"
+              rel="noreferrer"
+              className="inline-flex h-9 items-center rounded-full border border-line/80 bg-surface px-3 text-[12px] font-medium hover:bg-inset"
+            >
+              View resume
+            </a>
+          ) : null}
+          {card.github_url ? (
+            <a href={card.github_url} target="_blank" rel="noreferrer" className="rounded-full border border-line/80 p-2 text-muted hover:bg-inset hover:text-ink">
+              <Github size={16} />
+            </a>
+          ) : null}
+          {card.linkedin_url ? (
+            <a href={card.linkedin_url} target="_blank" rel="noreferrer" className="rounded-full border border-line/80 p-2 text-muted hover:bg-inset hover:text-ink">
+              <Linkedin size={16} />
+            </a>
+          ) : null}
+          {card.portfolio_url ? (
+            <a href={card.portfolio_url} target="_blank" rel="noreferrer" className="rounded-full border border-line/80 p-2 text-muted hover:bg-inset hover:text-ink">
+              <Globe size={16} />
+            </a>
+          ) : null}
+          {!isOwn ? (
+            <button
+              type="button"
+              onClick={() => setReport(true)}
+              className="ml-auto inline-flex items-center gap-1 text-[12px] text-muted hover:text-danger"
+            >
+              <Flag size={14} /> Report
+            </button>
+          ) : null}
+        </div>
+      ) : null}
+      {!isOwn ? <ReportDialog userId={card.user_id} open={report} onClose={() => setReport(false)} /> : null}
     </div>
   );
 }

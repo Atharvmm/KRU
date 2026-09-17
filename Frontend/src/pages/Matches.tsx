@@ -10,10 +10,14 @@ import { relativeTime } from "@/lib/format";
 import { useToast } from "@/hooks/useToast";
 import { ApiError } from "@/lib/api";
 import { cn } from "@/lib/cn";
+import { useConfirm } from "@/components/ui/ConfirmDialog";
 
 export function MatchesPage() {
   const [tab, setTab] = useState<"incoming" | "matched">("incoming");
   const [mode, setMode] = useState("");
+  const qc = useQueryClient();
+  const toast = useToast();
+  const { confirm, dialog } = useConfirm();
   const incoming = useQuery({
     queryKey: ["requests", "incoming", mode],
     queryFn: async () => (await matchApi.incoming(mode || undefined)).data,
@@ -101,12 +105,37 @@ export function MatchesPage() {
                   ) : (
                     <span className="text-[12px] font-medium text-sage-deep">Committed</span>
                   )}
+                  <Button
+                    size="sm"
+                    variant="ghost"
+                    onClick={() =>
+                      confirm({
+                        title: `Unmatch with ${m.other.full_name}?`,
+                        body: "Chat will close and you won’t stay matched. This can’t be undone.",
+                        confirmLabel: "Unmatch",
+                        action: async () => {
+                          try {
+                            await matchApi.unmatch(m.id);
+                            qc.invalidateQueries({ queryKey: ["matches"] });
+                            qc.invalidateQueries({ queryKey: ["chat"] });
+                            toast("Unmatched", "ok");
+                          } catch (e) {
+                            toast(e instanceof ApiError ? e.message : "Could not unmatch", "err");
+                            throw e;
+                          }
+                        },
+                      })
+                    }
+                  >
+                    Unmatch
+                  </Button>
                 </div>
               </Card>
             ))}
           </div>
         )}
       </div>
+      {dialog}
     </div>
   );
 }
@@ -148,6 +177,7 @@ function IncomingCard({
       toast("Request declined");
     },
   });
+  const { confirm, dialog } = useConfirm();
   return (
     <Card className="p-6">
       <div className="mb-3 flex items-center justify-between text-[12px] text-muted">
@@ -160,10 +190,22 @@ function IncomingCard({
         <Button className="flex-1" onClick={() => accept.mutate()} disabled={accept.isPending}>
           Match
         </Button>
-        <Button variant="secondary" onClick={() => reject.mutate()} disabled={reject.isPending}>
+        <Button
+          variant="secondary"
+          onClick={() =>
+            confirm({
+              title: `Pass on ${from.full_name}?`,
+              body: "This build request will be dismissed. They won’t be notified.",
+              confirmLabel: "Pass",
+              action: () => reject.mutateAsync(),
+            })
+          }
+          disabled={reject.isPending}
+        >
           Pass
         </Button>
       </div>
+      {dialog}
     </Card>
   );
 }
@@ -171,6 +213,7 @@ function IncomingCard({
 function CommitButtons({ matchId }: { matchId: number }) {
   const qc = useQueryClient();
   const toast = useToast();
+  const { confirm, dialog } = useConfirm();
   async function decide(decision: "commit" | "decline") {
     try {
       await matchApi.commit(matchId, { decision });
@@ -179,16 +222,41 @@ function CommitButtons({ matchId }: { matchId: number }) {
       toast(decision === "commit" ? "Commitment saved on your profile" : "Declined quietly", "ok");
     } catch (e) {
       toast(e instanceof ApiError ? e.message : "Could not update", "err");
+      throw e;
     }
   }
   return (
     <>
-      <Button size="sm" variant="secondary" onClick={() => decide("commit")}>
+      <Button
+        size="sm"
+        variant="secondary"
+        onClick={() =>
+          confirm({
+            title: "Commit to this match?",
+            body: "This shows on your profile so others know you’re building together.",
+            confirmLabel: "Commit",
+            variant: "primary",
+            action: () => decide("commit"),
+          })
+        }
+      >
         Commit
       </Button>
-      <Button size="sm" variant="ghost" onClick={() => decide("decline")}>
+      <Button
+        size="sm"
+        variant="ghost"
+        onClick={() =>
+          confirm({
+            title: "Decline this commitment?",
+            body: "You can still chat. They won’t see a public commitment from you.",
+            confirmLabel: "Decline",
+            action: () => decide("decline"),
+          })
+        }
+      >
         Decline
       </Button>
+      {dialog}
     </>
   );
 }

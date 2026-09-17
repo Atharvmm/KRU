@@ -1,12 +1,13 @@
 import { useState } from "react";
 import { Link, useParams } from "react-router-dom";
-import { useQuery } from "@tanstack/react-query";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { FileText } from "lucide-react";
 import { BuilderCard } from "@/components/BuilderCard";
 import { Avatar } from "@/components/ui/Avatar";
 import { Button } from "@/components/ui/Button";
 import { Card, Empty, Spinner } from "@/components/ui/Card";
 import { Field, Input, Select, Textarea } from "@/components/ui/Field";
+import { useConfirm } from "@/components/ui/ConfirmDialog";
 import { catalogApi, profileApi, safetyApi } from "@/lib/endpoints";
 import { mediaUrl } from "@/lib/config";
 import { useAuth } from "@/hooks/useAuth";
@@ -17,6 +18,8 @@ import type { ProfileUpdate } from "@/types/api";
 export function ProfilePage() {
   const { profile, refreshProfile, logout } = useAuth();
   const toast = useToast();
+  const qc = useQueryClient();
+  const { confirm, dialog } = useConfirm();
   const skills = useQuery({ queryKey: ["catalog", "skills"], queryFn: async () => (await catalogApi.skills()).data });
   const roles = useQuery({ queryKey: ["catalog", "roles"], queryFn: async () => (await catalogApi.roles()).data });
   const interests = useQuery({
@@ -85,6 +88,7 @@ export function ProfilePage() {
   }
 
   return (
+    <>
     <div className="mx-auto grid max-w-5xl gap-6 px-4 py-8 sm:px-6 lg:grid-cols-[1fr_280px]">
       <div className="space-y-6">
         <div>
@@ -237,19 +241,48 @@ export function ProfilePage() {
               {blocks.data.map((b) => (
                 <div key={b.user_id} className="mt-1 flex items-center justify-between text-[12px]">
                   <span>{b.full_name}</span>
-                  <button className="text-primary-deep" onClick={() => safetyApi.unblock(b.user_id).then(refreshProfile)}>
+                  <button
+                    className="text-primary-deep"
+                    onClick={() =>
+                      confirm({
+                        title: `Unblock ${b.full_name}?`,
+                        body: "They can appear in your Discover deck and contact you again.",
+                        confirmLabel: "Unblock",
+                        variant: "primary",
+                        action: async () => {
+                          await safetyApi.unblock(b.user_id);
+                          await refreshProfile();
+                          await qc.invalidateQueries({ queryKey: ["blocks"] });
+                        },
+                      })
+                    }
+                  >
                     Unblock
                   </button>
                 </div>
               ))}
             </div>
           ) : null}
-          <Button className="mt-4 w-full" variant="secondary" onClick={() => logout()}>
+          <Button
+            className="mt-4 w-full"
+            variant="secondary"
+            onClick={() =>
+              confirm({
+                title: "Log out?",
+                body: "You’ll need to sign in again to keep matching and chatting.",
+                confirmLabel: "Log out",
+                variant: "primary",
+                action: () => logout(),
+              })
+            }
+          >
             Log out
           </Button>
         </Card>
       </aside>
     </div>
+    {dialog}
+    </>
   );
 }
 
@@ -292,6 +325,7 @@ export function PublicProfilePage() {
   const { profile } = useAuth();
   const q = useQuery({ queryKey: ["card", id], queryFn: async () => (await profileApi.card(id)).data, enabled: !!id });
   const toast = useToast();
+  const { confirm, dialog } = useConfirm();
   if (q.isLoading) return <Spinner />;
   if (!q.data) return <Empty title="Profile not found" />;
   return (
@@ -302,19 +336,28 @@ export function PublicProfilePage() {
           <Button
             className="mt-6"
             variant="danger"
-            onClick={async () => {
-              try {
-                await safetyApi.block(id);
-                toast("User blocked. They won’t appear in your deck.", "ok");
-              } catch (e) {
-                toast(e instanceof ApiError ? e.message : "Could not block", "err");
-              }
-            }}
+            onClick={() =>
+              confirm({
+                title: `Block ${q.data.full_name}?`,
+                body: "They won’t appear in your deck, and existing matches with them will be closed.",
+                confirmLabel: "Block",
+                action: async () => {
+                  try {
+                    await safetyApi.block(id);
+                    toast("User blocked. They won’t appear in your deck.", "ok");
+                  } catch (e) {
+                    toast(e instanceof ApiError ? e.message : "Could not block", "err");
+                    throw e;
+                  }
+                },
+              })
+            }
           >
             Block this person
           </Button>
         ) : null}
       </Card>
+      {dialog}
     </div>
   );
 }

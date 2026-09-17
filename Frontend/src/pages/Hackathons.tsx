@@ -6,6 +6,7 @@ import { Card, Chip, Empty, Spinner } from "@/components/ui/Card";
 import { Avatar } from "@/components/ui/Avatar";
 import { Field, Input, Textarea } from "@/components/ui/Field";
 import { Modal } from "@/components/ui/Modal";
+import { useConfirm } from "@/components/ui/ConfirmDialog";
 import { hackathonApi } from "@/lib/endpoints";
 import { formatRange } from "@/lib/format";
 import { useMode } from "@/hooks/useMode";
@@ -100,6 +101,7 @@ export function HackathonDetailPage() {
   const toast = useToast();
   const nav = useNavigate();
   const { setMode, setHackathonId } = useMode();
+  const { confirm, dialog } = useConfirm();
   const hack = useQuery({ queryKey: ["hackathon", hid], queryFn: async () => (await hackathonApi.get(hid)).data, enabled: !!hid });
   const people = useQuery({
     queryKey: ["hackathon", hid, "people"],
@@ -122,6 +124,7 @@ export function HackathonDetailPage() {
       qc.invalidateQueries({ queryKey: ["hackathon"] });
       qc.invalidateQueries({ queryKey: ["hackathons"] });
     },
+    onError: (e) => toast(e instanceof ApiError ? e.message : "Could not leave", "err"),
   });
 
   if (hack.isLoading) return <Spinner />;
@@ -149,7 +152,17 @@ export function HackathonDetailPage() {
               >
                 Find teammates
               </Button>
-              <Button variant="secondary" onClick={() => leave.mutate()}>
+              <Button
+                variant="secondary"
+                onClick={() =>
+                  confirm({
+                    title: `Leave ${h.name}?`,
+                    body: "You’ll drop out of this event and stop seeing people who are only matching here.",
+                    confirmLabel: "Leave event",
+                    action: () => leave.mutateAsync(),
+                  })
+                }
+              >
                 Leave
               </Button>
             </>
@@ -173,6 +186,7 @@ export function HackathonDetailPage() {
           </Link>
         ))}
       </div>
+      {dialog}
     </div>
   );
 }

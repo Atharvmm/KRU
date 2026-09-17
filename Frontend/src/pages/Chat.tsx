@@ -7,6 +7,7 @@ import { Button } from "@/components/ui/Button";
 import { Empty, Spinner } from "@/components/ui/Card";
 import { Field, Input } from "@/components/ui/Field";
 import { Modal } from "@/components/ui/Modal";
+import { useConfirm } from "@/components/ui/ConfirmDialog";
 import { chatApi, matchApi } from "@/lib/endpoints";
 import { useAuth } from "@/hooks/useAuth";
 import { useChatSocket } from "@/hooks/useChatSocket";
@@ -123,6 +124,7 @@ function titleOf(c: Conversation | undefined, me?: number) {
 
 function InviteRow({ conv }: { conv: Conversation }) {
   const qc = useQueryClient();
+  const { confirm, dialog } = useConfirm();
   return (
     <div className="mb-2 rounded-2xl border border-line/80 bg-surface p-3">
       <div className="text-[13px] font-semibold">{conv.title ?? "Group invite"}</div>
@@ -139,14 +141,22 @@ function InviteRow({ conv }: { conv: Conversation }) {
         <Button
           size="sm"
           variant="secondary"
-          onClick={async () => {
-            await chatApi.respond(conv.id, false);
-            qc.invalidateQueries({ queryKey: ["chat"] });
-          }}
+          onClick={() =>
+            confirm({
+              title: "Decline this invite?",
+              body: "You won’t join this group chat.",
+              confirmLabel: "Decline",
+              action: async () => {
+                await chatApi.respond(conv.id, false);
+                qc.invalidateQueries({ queryKey: ["chat"] });
+              },
+            })
+          }
         >
           Decline
         </Button>
       </div>
+      {dialog}
     </div>
   );
 }
@@ -155,7 +165,9 @@ function Thread({ id }: { id: number }) {
   const { user } = useAuth();
   const qc = useQueryClient();
   const toast = useToast();
+  const nav = useNavigate();
   const sock = useChatSocket();
+  const { confirm, dialog } = useConfirm();
   const [text, setText] = useState("");
   const bottom = useRef<HTMLDivElement>(null);
   const conv = useQuery({ queryKey: ["chat", "conv", id], queryFn: async () => (await chatApi.get(id)).data });
@@ -204,7 +216,61 @@ function Thread({ id }: { id: number }) {
           <div className="font-semibold">{name}</div>
           <div className="text-[12px] capitalize text-muted">{conv.data?.match_mode || conv.data?.type}</div>
         </div>
-        {matchId ? <CommitBar matchId={matchId} /> : null}
+        <div className="flex items-center gap-2">
+          {matchId ? <CommitBar matchId={matchId} /> : null}
+          {matchId ? (
+            <Button
+              size="sm"
+              variant="ghost"
+              onClick={() =>
+                confirm({
+                  title: `Unmatch with ${name}?`,
+                  body: "This chat will close and you won’t stay matched. This can’t be undone.",
+                  confirmLabel: "Unmatch",
+                  action: async () => {
+                    try {
+                      await matchApi.unmatch(matchId);
+                      qc.invalidateQueries({ queryKey: ["matches"] });
+                      qc.invalidateQueries({ queryKey: ["chat"] });
+                      toast("Unmatched", "ok");
+                      nav("/chat");
+                    } catch (e) {
+                      toast(e instanceof ApiError ? e.message : "Could not unmatch", "err");
+                      throw e;
+                    }
+                  },
+                })
+              }
+            >
+              Unmatch
+            </Button>
+          ) : conv.data && conv.data.type !== "direct" ? (
+            <Button
+              size="sm"
+              variant="ghost"
+              onClick={() =>
+                confirm({
+                  title: "Leave this chat?",
+                  body: "You’ll be removed from the conversation. Others will stay.",
+                  confirmLabel: "Leave chat",
+                  action: async () => {
+                    try {
+                      await chatApi.leave(id);
+                      qc.invalidateQueries({ queryKey: ["chat"] });
+                      toast("Left the chat", "ok");
+                      nav("/chat");
+                    } catch (e) {
+                      toast(e instanceof ApiError ? e.message : "Could not leave", "err");
+                      throw e;
+                    }
+                  },
+                })
+              }
+            >
+              Leave
+            </Button>
+          ) : null}
+        </div>
       </header>
       <div className="flex-1 space-y-3 overflow-y-auto px-4 py-4">
         {msgs.isLoading ? <Spinner /> : null}
@@ -267,6 +333,7 @@ function Thread({ id }: { id: number }) {
           <Send size={16} />
         </Button>
       </form>
+      {dialog}
     </div>
   );
 }
@@ -274,35 +341,53 @@ function Thread({ id }: { id: number }) {
 function CommitBar({ matchId }: { matchId: number }) {
   const qc = useQueryClient();
   const toast = useToast();
+  const { confirm, dialog } = useConfirm();
   const match = useQuery({ queryKey: ["match", matchId], queryFn: async () => (await matchApi.get(matchId)).data });
   if (!match.data || match.data.my_commitment === "committed") return null;
   return (
     <div className="flex gap-2">
       <Button
         size="sm"
-        onClick={async () => {
-          try {
-            await matchApi.commit(matchId, { decision: "commit" });
-            qc.invalidateQueries({ queryKey: ["match"] });
-            qc.invalidateQueries({ queryKey: ["profile"] });
-            toast("You’re committed. It now shows on your profile.", "ok");
-          } catch (e) {
-            toast(e instanceof ApiError ? e.message : "Could not commit", "err");
-          }
-        }}
+        onClick={() =>
+          confirm({
+            title: "Commit to this match?",
+            body: "This shows on your profile so others know you’re building together.",
+            confirmLabel: "Commit",
+            variant: "primary",
+            action: async () => {
+              try {
+                await matchApi.commit(matchId, { decision: "commit" });
+                qc.invalidateQueries({ queryKey: ["match"] });
+                qc.invalidateQueries({ queryKey: ["profile"] });
+                toast("You’re committed. It now shows on your profile.", "ok");
+              } catch (e) {
+                toast(e instanceof ApiError ? e.message : "Could not commit", "err");
+                throw e;
+              }
+            },
+          })
+        }
       >
         Commit
       </Button>
       <Button
         size="sm"
         variant="ghost"
-        onClick={async () => {
-          await matchApi.commit(matchId, { decision: "decline" });
-          qc.invalidateQueries({ queryKey: ["match"] });
-        }}
+        onClick={() =>
+          confirm({
+            title: "Decline this commitment?",
+            body: "You can still chat. They won’t see a public commitment from you.",
+            confirmLabel: "Decline",
+            action: async () => {
+              await matchApi.commit(matchId, { decision: "decline" });
+              qc.invalidateQueries({ queryKey: ["match"] });
+            },
+          })
+        }
       >
         Decline
       </Button>
+      {dialog}
     </div>
   );
 }

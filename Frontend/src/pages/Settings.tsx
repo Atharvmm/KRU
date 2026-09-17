@@ -2,6 +2,7 @@ import { useState, type FormEvent } from "react";
 import { Button } from "@/components/ui/Button";
 import { Card } from "@/components/ui/Card";
 import { Field, Input } from "@/components/ui/Field";
+import { useConfirm } from "@/components/ui/ConfirmDialog";
 import { authApi } from "@/lib/endpoints";
 import { useAuth } from "@/hooks/useAuth";
 import { useToast } from "@/hooks/useToast";
@@ -10,6 +11,7 @@ import { ApiError } from "@/lib/api";
 export function SettingsPage() {
   const { user, logout } = useAuth();
   const toast = useToast();
+  const { confirm, dialog } = useConfirm();
   const [current, setCurrent] = useState("");
   const [next, setNext] = useState("");
 
@@ -57,13 +59,21 @@ export function SettingsPage() {
       <Button
         className="mt-4"
         variant="danger"
-        onClick={async () => {
-          await authApi.logoutAll();
-          await logout();
-        }}
+        onClick={() =>
+          confirm({
+            title: "Sign out everywhere?",
+            body: "This will log you out on this device and every other session.",
+            confirmLabel: "Sign out everywhere",
+            action: async () => {
+              await authApi.logoutAll();
+              await logout();
+            },
+          })
+        }
       >
         Sign out everywhere
       </Button>
+      {dialog}
     </div>
   );
 }

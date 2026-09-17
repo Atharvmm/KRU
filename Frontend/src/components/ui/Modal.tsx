@@ -7,12 +7,14 @@ export function Modal({
   title,
   children,
   wide,
+  layer = "base",
 }: {
   open: boolean;
   onClose: () => void;
   title: string;
   children: ReactNode;
   wide?: boolean;
+  layer?: "base" | "confirm";
 }) {
   useEffect(() => {
     if (!open) return;
@@ -25,7 +27,7 @@ export function Modal({
 
   if (!open) return null;
   return (
-    <div className="fixed inset-0 z-[70] flex items-end justify-center sm:items-center">
+    <div className={`fixed inset-0 flex items-end justify-center sm:items-center ${layer === "confirm" ? "z-[80]" : "z-[70]"}`}>
       <button className="absolute inset-0 bg-[#2c2926]/28 backdrop-blur-[3px]" aria-label="Close dialog" onClick={onClose} />
       <div
         role="dialog"

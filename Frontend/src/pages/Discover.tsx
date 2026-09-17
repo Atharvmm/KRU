@@ -7,6 +7,7 @@ import { Button } from "@/components/ui/Button";
 import { Card, Chip, Empty, Spinner } from "@/components/ui/Card";
 import { Field, Input, Select } from "@/components/ui/Field";
 import { Modal } from "@/components/ui/Modal";
+import { useConfirm } from "@/components/ui/ConfirmDialog";
 import { Avatar } from "@/components/ui/Avatar";
 import { useMode } from "@/hooks/useMode";
 import { useToast } from "@/hooks/useToast";
@@ -19,6 +20,7 @@ import type { DeckCard, DeckFilters } from "@/types/api";
 export function DiscoverPage() {
   const qc = useQueryClient();
   const toast = useToast();
+  const { confirm, dialog } = useConfirm();
   const { mode, setMode, hackathonId, setHackathonId, projectId, setProjectId, filters, setFilters } = useMode();
   const [index, setIndex] = useState(0);
   const [note, setNote] = useState("");
@@ -300,7 +302,21 @@ export function DiscoverPage() {
                       <Button size="sm" className="flex-1" onClick={() => matchApi.accept(r.swipe_id).then(() => qc.invalidateQueries())}>
                         Accept
                       </Button>
-                      <Button size="sm" variant="secondary" onClick={() => matchApi.reject(r.swipe_id).then(() => qc.invalidateQueries())}>
+                      <Button
+                        size="sm"
+                        variant="secondary"
+                        onClick={() =>
+                          confirm({
+                            title: `Decline ${r.from.full_name}?`,
+                            body: "This build request will be dismissed. They won’t be notified.",
+                            confirmLabel: "Decline",
+                            action: async () => {
+                              await matchApi.reject(r.swipe_id);
+                              qc.invalidateQueries();
+                            },
+                          })
+                        }
+                      >
                         Decline
                       </Button>
                     </div>
@@ -361,6 +377,7 @@ export function DiscoverPage() {
           </Button>
         </div>
       </Modal>
+      {dialog}
     </div>
   );
 }

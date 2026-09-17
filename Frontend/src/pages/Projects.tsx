@@ -5,6 +5,7 @@ import { Button } from "@/components/ui/Button";
 import { Card, Chip, Empty, Spinner } from "@/components/ui/Card";
 import { Field, Input, Select, Textarea } from "@/components/ui/Field";
 import { Modal } from "@/components/ui/Modal";
+import { useConfirm } from "@/components/ui/ConfirmDialog";
 import { catalogApi, projectApi } from "@/lib/endpoints";
 import { useAuth } from "@/hooks/useAuth";
 import { useMode } from "@/hooks/useMode";
@@ -184,6 +185,7 @@ export function ProjectDetailPage() {
   const nav = useNavigate();
   const toast = useToast();
   const qc = useQueryClient();
+  const { confirm, dialog } = useConfirm();
   const q = useQuery({ queryKey: ["project", pid], queryFn: async () => (await projectApi.get(pid)).data, enabled: !!pid });
   if (q.isLoading) return <Spinner />;
   if (!q.data) return <Empty title="Project not found" />;
@@ -224,20 +226,29 @@ export function ProjectDetailPage() {
         {mine ? (
           <Button
             variant="danger"
-            onClick={async () => {
-              try {
-                await projectApi.remove(p.id);
-                qc.invalidateQueries({ queryKey: ["projects"] });
-                nav("/projects");
-              } catch (e) {
-                toast(e instanceof ApiError ? e.message : "Could not delete", "err");
-              }
-            }}
+            onClick={() =>
+              confirm({
+                title: `Delete “${p.title}”?`,
+                body: "This project listing will be removed. This can’t be undone.",
+                confirmLabel: "Delete project",
+                action: async () => {
+                  try {
+                    await projectApi.remove(p.id);
+                    qc.invalidateQueries({ queryKey: ["projects"] });
+                    nav("/projects");
+                  } catch (e) {
+                    toast(e instanceof ApiError ? e.message : "Could not delete", "err");
+                    throw e;
+                  }
+                },
+              })
+            }
           >
             Delete
           </Button>
         ) : null}
       </div>
+      {dialog}
     </div>
   );
 }

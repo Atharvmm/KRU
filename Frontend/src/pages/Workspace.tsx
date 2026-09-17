@@ -6,6 +6,7 @@ import { Card, Chip, Empty, Spinner } from "@/components/ui/Card";
 import { Avatar } from "@/components/ui/Avatar";
 import { Field, Input, Textarea } from "@/components/ui/Field";
 import { Modal } from "@/components/ui/Modal";
+import { useConfirm } from "@/components/ui/ConfirmDialog";
 import { hackathonApi, matchApi, projectApi, teamApi, workspaceApi } from "@/lib/endpoints";
 import { useAuth } from "@/hooks/useAuth";
 import { useToast } from "@/hooks/useToast";
@@ -14,6 +15,7 @@ import type { KanbanCard, WorkspaceView } from "@/types/api";
 
 export function WorkspacePage() {
   const [open, setOpen] = useState(false);
+  const { confirm, dialog } = useConfirm();
   const teams = useQuery({ queryKey: ["teams"], queryFn: async () => (await teamApi.list()).data });
   const pending = (teams.data ?? []).filter((t) => t.my_status === "pending");
   const active = (teams.data ?? []).filter((t) => t.my_status !== "pending");
@@ -40,7 +42,21 @@ export function WorkspacePage() {
                 <Button size="sm" onClick={() => teamApi.respond(t.id, true).then(() => location.reload())}>
                   Accept
                 </Button>
-                <Button size="sm" variant="secondary" onClick={() => teamApi.respond(t.id, false).then(() => location.reload())}>
+                <Button
+                  size="sm"
+                  variant="secondary"
+                  onClick={() =>
+                    confirm({
+                      title: `Decline invite to ${t.name}?`,
+                      body: "You won’t join this team.",
+                      confirmLabel: "Decline",
+                      action: async () => {
+                        await teamApi.respond(t.id, false);
+                        location.reload();
+                      },
+                    })
+                  }
+                >
                   Decline
                 </Button>
               </div>
@@ -83,6 +99,7 @@ export function WorkspacePage() {
         ))}
       </div>
       <CreateTeam open={open} onClose={() => setOpen(false)} />
+      {dialog}
     </div>
   );
 }
@@ -186,6 +203,8 @@ export function WorkspaceBoardPage() {
   const { user } = useAuth();
   const toast = useToast();
   const qc = useQueryClient();
+  const nav = useNavigate();
+  const { confirm, dialog } = useConfirm();
   const team = useQuery({ queryKey: ["team", tid], queryFn: async () => (await teamApi.get(tid)).data, enabled: !!tid });
   const wsId = team.data?.workspace_id;
   const board = useQuery({
@@ -221,6 +240,30 @@ export function WorkspaceBoardPage() {
           ) : null}
           <Button size="sm" variant="ghost" onClick={() => setInviteOpen(true)}>
             Invite
+          </Button>
+          <Button
+            size="sm"
+            variant="danger"
+            onClick={() =>
+              confirm({
+                title: `Leave ${t.name}?`,
+                body: "You’ll lose access to this team’s board and chat.",
+                confirmLabel: "Leave team",
+                action: async () => {
+                  try {
+                    await teamApi.leave(t.id);
+                    qc.invalidateQueries({ queryKey: ["teams"] });
+                    toast("Left the team", "ok");
+                    nav("/workspace");
+                  } catch (e) {
+                    toast(e instanceof ApiError ? e.message : "Could not leave", "err");
+                    throw e;
+                  }
+                },
+              })
+            }
+          >
+            Leave
           </Button>
         </div>
       </div>
@@ -270,10 +313,17 @@ export function WorkspaceBoardPage() {
                     <h3 className="text-[13px] font-semibold">{col.name}</h3>
                     <button
                       className="text-[11px] text-faint hover:text-danger"
-                      onClick={async () => {
-                        await workspaceApi.deleteColumn(col.id);
-                        qc.invalidateQueries({ queryKey: ["workspace", wsId] });
-                      }}
+                      onClick={() =>
+                        confirm({
+                          title: `Remove “${col.name}”?`,
+                          body: "This column and its cards will be removed from the board.",
+                          confirmLabel: "Remove column",
+                          action: async () => {
+                            await workspaceApi.deleteColumn(col.id);
+                            qc.invalidateQueries({ queryKey: ["workspace", wsId] });
+                          },
+                        })
+                      }
                     >
                       Remove
                     </button>
@@ -308,6 +358,7 @@ export function WorkspaceBoardPage() {
         ))
       )}
       <InviteModal open={inviteOpen} onClose={() => setInviteOpen(false)} teamId={t.id} />
+      {dialog}
     </div>
   );
 }

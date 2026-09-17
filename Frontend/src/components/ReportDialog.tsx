@@ -3,6 +3,7 @@ import { useMutation } from "@tanstack/react-query";
 import { Field, Select, Textarea } from "@/components/ui/Field";
 import { Button } from "@/components/ui/Button";
 import { Modal } from "@/components/ui/Modal";
+import { useConfirm } from "@/components/ui/ConfirmDialog";
 import { safetyApi } from "@/lib/endpoints";
 import { useToast } from "@/hooks/useToast";
 import { ApiError } from "@/lib/api";
@@ -19,6 +20,7 @@ export function ReportDialog({
   const toast = useToast();
   const [reason, setReason] = useState("spam");
   const [details, setDetails] = useState("");
+  const { confirm, dialog } = useConfirm();
   const mut = useMutation({
     mutationFn: () => safetyApi.report({ target_user_id: userId, reason, details }),
     onSuccess: () => {
@@ -29,6 +31,7 @@ export function ReportDialog({
   });
 
   return (
+    <>
     <Modal open={open} onClose={onClose} title="Report this profile">
       <div className="flex flex-col gap-4">
         <p className="text-[13px] leading-5 text-muted">
@@ -51,11 +54,24 @@ export function ReportDialog({
           <Button variant="ghost" onClick={onClose}>
             Cancel
           </Button>
-          <Button variant="danger" onClick={() => mut.mutate()} disabled={mut.isPending}>
+          <Button
+            variant="danger"
+            onClick={() =>
+              confirm({
+                title: "Submit this report?",
+                body: "The report is reviewed privately. Repeat reports can hide a profile from discovery.",
+                confirmLabel: "Submit report",
+                action: () => mut.mutateAsync(),
+              })
+            }
+            disabled={mut.isPending}
+          >
             Submit report
           </Button>
         </div>
       </div>
     </Modal>
+    {dialog}
+    </>
   );
 }

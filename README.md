@@ -1,6 +1,6 @@
 # KRU
 
-Find teammates for hackathons, startups, and side projects.
+Find teammates for hackathons, side projects, and startups.
 
 ```
 KRU/

@@ -148,7 +148,7 @@ export function ProfilePage() {
         </div>
         {!editing ? (
         <Card>
-          <BuilderCard card={profile} />
+          <BuilderCard card={profile} linkedName={false} />
         </Card>
         ) : (
         <Card className="space-y-4">
@@ -397,7 +397,7 @@ export function PublicProfilePage() {
   return (
     <div className="mx-auto max-w-3xl px-4 py-8">
       <Card className="p-6 sm:p-10">
-        <BuilderCard card={q.data} />
+        <BuilderCard card={q.data} linkedName={false} />
         {profile?.user_id !== id ? (
           <Button
             className="mt-6"

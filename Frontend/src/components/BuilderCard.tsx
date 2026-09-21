@@ -10,7 +10,7 @@ import { cn } from "@/lib/cn";
 import { availabilityLabel, experienceLabel, formatRange, intentLabel } from "@/lib/format";
 import type { ProfileCard, ScoreBreakdown } from "@/types/api";
 
-function ScoreBar({ breakdown, score, compact }: { breakdown?: ScoreBreakdown; score?: number; compact?: boolean }) {
+export function ScoreBar({ breakdown, score, compact }: { breakdown?: ScoreBreakdown; score?: number; compact?: boolean }) {
   if (score === undefined) return null;
   const skills = (breakdown?.skill_fit ?? 0) + (breakdown?.role_fit ?? 0);
   const goals = (breakdown?.interest_overlap ?? 0) + (breakdown?.shared_context ?? 0);
@@ -70,17 +70,25 @@ export function BuilderCard({
   score,
   breakdown,
   compact,
+  linkedName = true,
+  onNameClick,
 }: {
   card: ProfileCard;
   score?: number;
   breakdown?: ScoreBreakdown;
   compact?: boolean;
+  linkedName?: boolean;
+  onNameClick?: () => void;
 }) {
   const [report, setReport] = useState(false);
   const { user } = useAuth();
   const loc = [card.location_city, card.location_country].filter(Boolean).join(", ");
   const isOwn = user?.id === card.user_id;
   const hasLinks = Boolean(card.resume_url || card.github_url || card.linkedin_url || card.portfolio_url);
+  const nameClass = cn(
+    "font-bold tracking-tight text-ink hover:text-primary-deep",
+    compact ? "text-[18px] leading-snug" : "text-2xl",
+  );
 
   return (
     <div className={compact ? "space-y-4" : "space-y-6"}>
@@ -94,15 +102,17 @@ export function BuilderCard({
           <Avatar src={card.avatar_url} name={card.full_name} size={compact ? "lg" : "xl"} />
           <div className="min-w-0">
             <div className="flex flex-wrap items-center gap-2">
-              <Link
-                to={`/people/${card.user_id}`}
-                className={cn(
-                  "font-bold tracking-tight text-ink hover:text-primary-deep",
-                  compact ? "text-[18px] leading-snug" : "text-2xl",
-                )}
-              >
-                {card.full_name}
-              </Link>
+              {onNameClick ? (
+                <button type="button" onClick={onNameClick} className={nameClass}>
+                  {card.full_name}
+                </button>
+              ) : linkedName ? (
+                <Link to={`/people/${card.user_id}`} className={nameClass}>
+                  {card.full_name}
+                </Link>
+              ) : (
+                <span className={cn(nameClass, "hover:text-ink")}>{card.full_name}</span>
+              )}
               {card.is_pro ? (
                 <span className="rounded-full bg-primary-soft px-2 py-0.5 text-[11px] font-semibold text-primary-deep">
                   PRO

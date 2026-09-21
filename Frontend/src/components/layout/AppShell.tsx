@@ -14,7 +14,7 @@ const links = [
   { to: "/discover", label: "Discover", icon: Compass },
   { to: "/hackathons", label: "Hackathons", icon: Trophy },
   { to: "/projects", label: "Projects", icon: Sparkles },
-  { to: "/matches", label: "Matches", icon: UserRound, badgeKey: "matches" as const },
+  { to: "/matches", label: "Inbox", icon: UserRound, badgeKey: "matches" as const },
   { to: "/chat", label: "Chat", icon: MessageCircle },
   { to: "/workspace", label: "Workspace", icon: FolderKanban },
 ];

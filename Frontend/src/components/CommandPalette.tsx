@@ -8,7 +8,7 @@ const pages = [
   { label: "Discover", to: "/discover" },
   { label: "Hackathons", to: "/hackathons" },
   { label: "Projects", to: "/projects" },
-  { label: "Matches", to: "/matches" },
+  { label: "Inbox", to: "/matches" },
   { label: "Chat", to: "/chat" },
   { label: "Workspace", to: "/workspace" },
   { label: "Profile", to: "/profile" },

@@ -33,7 +33,6 @@ export function DiscoverPage() {
   const allHacksQ = useQuery({ queryKey: ["hackathons"], queryFn: async () => (await hackathonApi.list()).data });
   const projectsQ = useQuery({ queryKey: ["projects", "mine"], queryFn: async () => (await projectApi.mine()).data });
   const incomingQ = useQuery({ queryKey: ["requests", "incoming"], queryFn: async () => (await matchApi.incoming()).data });
-  const browseQ = useQuery({ queryKey: ["projects"], queryFn: async () => (await projectApi.browse()).data });
 
   const canFetch = mode === "project" || (mode === "hackathon" && !!hackathonId);
   const deckQ = useQuery({
@@ -89,7 +88,7 @@ export function DiscoverPage() {
       qc.invalidateQueries({ queryKey: ["quota"] });
       qc.invalidateQueries({ queryKey: ["requests"] });
       if (res.matched) toast(`It's a match with ${card?.full_name}. They’re in Chat.`, "ok");
-      else if (action !== "skip") toast("Build sent. They’ll see you in Matches.", "ok");
+      else if (action !== "skip") toast("Build sent. They’ll see you in Inbox.", "ok");
       if (index < cards.length - 1) setIndex((i) => i + 1);
       else qc.invalidateQueries({ queryKey: ["deck"] });
     },
@@ -247,7 +246,7 @@ export function DiscoverPage() {
               <div className="pointer-events-none absolute -top-2 right-4 left-4 h-5 rounded-[1.35rem] border border-line/70 bg-inset/80 opacity-70" />
               <div className="pointer-events-none absolute -top-1 right-2 left-2 h-4 rounded-[1.35rem] border border-line/80 bg-recessed/90 opacity-90" />
               <Card className="relative p-6 sm:p-10">
-                <BuilderCard card={card} score={card.compatibility_score} breakdown={card.score_breakdown} />
+                <BuilderCard card={card} score={card.compatibility_score} breakdown={card.score_breakdown} linkedName={false} />
                 <div className="mt-8 flex flex-wrap items-center justify-between gap-3 border-t border-line/70 pt-6">
                   <Button variant="secondary" onClick={() => swipe("skip")} disabled={swipeMut.isPending}>
                     <ArrowLeft size={16} /> Skip
@@ -322,28 +321,10 @@ export function DiscoverPage() {
                   </div>
                 ))}
                 <Link to="/matches" className="text-[12px] font-semibold text-primary-deep">
-                  Open Matches →
+                  Open Inbox →
                 </Link>
               </div>
             )}
-          </Card>
-
-          <Card className="bg-inset/50">
-            <div className="mb-3 text-[10px] font-semibold uppercase tracking-[0.08em] text-faint">Open projects</div>
-            {(browseQ.data ?? []).slice(0, 3).map((p) => (
-              <Link
-                key={p.id}
-                to={`/projects/${p.id}`}
-                className="mb-2 block rounded-2xl border border-line/80 bg-surface p-3 last:mb-0 hover:border-line-strong"
-              >
-                <div className="flex justify-between gap-2">
-                  <h4 className="text-[13px] font-bold">{p.title}</h4>
-                  <span className="text-[10px] font-medium uppercase tracking-wide text-faint">{p.stage}</span>
-                </div>
-                <p className="mt-1 line-clamp-2 text-[12px] text-muted">{p.description}</p>
-              </Link>
-            ))}
-            {!browseQ.data?.length ? <p className="text-[13px] text-muted">No open projects yet.</p> : null}
           </Card>
         </aside>
       </div>

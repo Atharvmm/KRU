@@ -7,6 +7,7 @@ export function Modal({
   title,
   children,
   wide,
+  xl,
   layer = "base",
 }: {
   open: boolean;
@@ -14,6 +15,7 @@ export function Modal({
   title: string;
   children: ReactNode;
   wide?: boolean;
+  xl?: boolean;
   layer?: "base" | "confirm";
 }) {
   useEffect(() => {
@@ -33,7 +35,7 @@ export function Modal({
         role="dialog"
         aria-modal="true"
         aria-labelledby="modal-title"
-        className={`relative z-10 max-h-[90vh] w-full overflow-y-auto rounded-t-[1.5rem] border border-line/80 bg-surface p-5 shadow-[var(--shadow-float)] sm:rounded-[1.5rem] sm:p-6 ${wide ? "sm:max-w-2xl" : "sm:max-w-lg"}`}
+        className={`relative z-10 max-h-[90vh] w-full overflow-y-auto rounded-t-[1.5rem] border border-line/80 bg-surface p-5 shadow-[var(--shadow-float)] sm:rounded-[1.5rem] sm:p-6 ${xl ? "sm:max-w-3xl" : wide ? "sm:max-w-2xl" : "sm:max-w-lg"}`}
       >
         <div className="mb-4 flex items-start justify-between gap-4">
           <h2 id="modal-title" className="text-[18px] font-semibold tracking-tight text-ink">

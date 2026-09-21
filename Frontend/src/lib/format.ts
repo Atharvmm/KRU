@@ -101,6 +101,44 @@ export function availabilityLabel(v?: string) {
   }
 }
 
+/** Public, privacy-safe lines for the profile commitment block. */
+export function summarizeCommitments(items?: { type: string; title: string; starts_at?: string; ends_at?: string }[]) {
+  if (!items?.length) return [];
+  const lines: { key: string; text: string; when?: string }[] = [];
+  let untitledProjects = 0;
+  let untitledHackathons = 0;
+
+  items.forEach((c, i) => {
+    const isHackathon = c.type === "hackathon";
+    const title = c.title?.trim();
+    const unnamed = !title || title.toLowerCase() === "collaboration";
+    if (unnamed) {
+      if (isHackathon) untitledHackathons += 1;
+      else untitledProjects += 1;
+      return;
+    }
+    lines.push({
+      key: `${c.type}-${title}-${i}`,
+      text: isHackathon ? `Hackathon · ${title}` : `Project · ${title}`,
+      when: isHackathon ? formatRange(c.starts_at, c.ends_at) || undefined : undefined,
+    });
+  });
+
+  if (untitledProjects) {
+    lines.push({
+      key: "untitled-projects",
+      text: untitledProjects === 1 ? "A project" : `${untitledProjects} projects`,
+    });
+  }
+  if (untitledHackathons) {
+    lines.push({
+      key: "untitled-hackathons",
+      text: untitledHackathons === 1 ? "A hackathon" : `${untitledHackathons} hackathons`,
+    });
+  }
+  return lines;
+}
+
 export function idsParam(ids?: number[]) {
   return ids && ids.length ? ids.join(",") : undefined;
 }

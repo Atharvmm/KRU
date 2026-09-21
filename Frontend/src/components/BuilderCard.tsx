@@ -7,7 +7,7 @@ import { ReportDialog } from "@/components/ReportDialog";
 import { useAuth } from "@/hooks/useAuth";
 import { mediaUrl } from "@/lib/config";
 import { cn } from "@/lib/cn";
-import { availabilityLabel, experienceLabel, formatRange, intentLabel } from "@/lib/format";
+import { availabilityLabel, experienceLabel, intentLabel, summarizeCommitments } from "@/lib/format";
 import type { ProfileCard, ScoreBreakdown } from "@/types/api";
 
 export function ScoreBar({ breakdown, score, compact }: { breakdown?: ScoreBreakdown; score?: number; compact?: boolean }) {
@@ -85,6 +85,7 @@ export function BuilderCard({
   const loc = [card.location_city, card.location_country].filter(Boolean).join(", ");
   const isOwn = user?.id === card.user_id;
   const hasLinks = Boolean(card.resume_url || card.github_url || card.linkedin_url || card.portfolio_url);
+  const commitments = summarizeCommitments(card.commitments);
   const nameClass = cn(
     "font-bold tracking-tight text-ink hover:text-primary-deep",
     compact ? "text-[18px] leading-snug" : "text-2xl",
@@ -193,12 +194,13 @@ export function BuilderCard({
         </div>
       ) : null}
 
-      {card.commitments?.length ? (
+      {commitments.length ? (
         <div className="rounded-2xl border border-amber/30 bg-amber-soft/50 p-3 text-[13px]">
           <div className="font-semibold text-amber-deep">Currently committed</div>
-          {card.commitments.map((c, i) => (
-            <div key={i} className="mt-1 text-muted">
-              {c.title} {c.ends_at ? `· ${formatRange(c.starts_at, c.ends_at)}` : ""}
+          {commitments.map((c) => (
+            <div key={c.key} className="mt-1 text-muted">
+              {c.text}
+              {c.when ? <span className="text-faint"> · {c.when}</span> : null}
             </div>
           ))}
         </div>

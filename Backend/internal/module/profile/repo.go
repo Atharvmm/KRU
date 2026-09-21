@@ -249,13 +249,16 @@ func (r *Repository) CommitmentsFor(ctx context.Context, userIDs []uint64) (map[
 		return out, nil
 	}
 	q, args, _ := sqlx.In(`SELECT c.user_id, c.type,
-			COALESCE(p.title, h.name, 'Collaboration') AS title,
+			COALESCE(p.title, h.name, '') AS title,
 			COALESCE(c.starts_at, h.starts_at) AS starts_at,
 			COALESCE(c.ends_at, h.ends_at) AS ends_at
 		FROM commitments c
-		LEFT JOIN projects p ON p.id = c.project_id
-		LEFT JOIN hackathons h ON h.id = c.hackathon_id
-		WHERE c.user_id IN (?) AND c.status = 'committed' ORDER BY c.created_at DESC`, userIDs)
+		LEFT JOIN matches m ON m.id = c.match_id
+		LEFT JOIN projects p ON p.id = COALESCE(c.project_id, IF(m.context_type = 'project' AND m.context_id > 0, m.context_id, NULL))
+		LEFT JOIN hackathons h ON h.id = COALESCE(c.hackathon_id, IF(m.context_type = 'hackathon' AND m.context_id > 0, m.context_id, NULL))
+		WHERE c.user_id IN (?) AND c.status = 'committed'
+			AND (c.match_id IS NULL OR m.status IN ('active', 'committed'))
+		ORDER BY c.created_at DESC`, userIDs)
 	var rows []userCommitment
 	if err := r.db.SelectContext(ctx, &rows, r.db.Rebind(q), args...); err != nil {
 		return nil, err

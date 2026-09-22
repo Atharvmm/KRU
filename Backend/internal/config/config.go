@@ -118,7 +118,7 @@ func Load() (*Config, error) {
 		App: AppConfig{
 			Name:                 getStr("APP_NAME", "kru"),
 			Env:                  getStr("APP_ENV", "development"),
-			Port:                 getInt("APP_PORT", 8080),
+			Port:                 getInt("APP_PORT", getInt("PORT", 8080)),
 			BaseURL:              getStr("APP_BASE_URL", "http://localhost:8080"),
 			OAuthSuccessRedirect: getStr("OAUTH_SUCCESS_REDIRECT", ""),
 			CORSAllowedOrigins:   getList("CORS_ALLOWED_ORIGINS", []string{"http://localhost:3000"}),

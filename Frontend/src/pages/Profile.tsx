@@ -48,6 +48,7 @@ export function ProfilePage() {
   if (!profile) return <Spinner />;
 
   function loadFromProfile() {
+    if (!profile) return;
     setHeadline(profile.headline ?? "");
     setBio(profile.bio ?? "");
     setCity(profile.location_city ?? "");

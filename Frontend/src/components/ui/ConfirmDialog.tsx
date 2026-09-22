@@ -10,7 +10,7 @@ type ConfirmSpec = {
   confirmLabel?: string;
   cancelLabel?: string;
   variant?: ConfirmVariant;
-  action: () => void | Promise<void>;
+  action: () => void | Promise<unknown>;
 };
 
 export function ConfirmDialog({
@@ -30,7 +30,7 @@ export function ConfirmDialog({
   confirmLabel?: string;
   cancelLabel?: string;
   variant?: ConfirmVariant;
-  onConfirm: () => void | Promise<void>;
+  onConfirm: () => void | Promise<unknown>;
 }) {
   const [busy, setBusy] = useState(false);
 

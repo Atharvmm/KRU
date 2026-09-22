@@ -4,11 +4,13 @@ package config
 
 import (
 	"fmt"
+	"net"
 	"os"
 	"strconv"
 	"strings"
 	"time"
 
+	"github.com/go-sql-driver/mysql"
 	"github.com/joho/godotenv"
 )
 
@@ -47,18 +49,31 @@ type DBConfig struct {
 	ConnMaxLifetime time.Duration
 }
 
-// DSN builds a go-sql-driver/mysql DSN. If withDB is false the database name is omitted
-// (used by the migrator to create the database).
+// DSN builds a go-sql-driver/mysql DSN (not a mysql:// URI). If withDB is false
+// the database name is omitted (used by the migrator to create the database).
 func (d DBConfig) DSN(withDB bool, extraParams ...string) string {
-	name := ""
+	cfg := mysql.NewConfig()
+	cfg.User = d.User
+	cfg.Passwd = d.Password
+	cfg.Net = "tcp"
+	cfg.Addr = net.JoinHostPort(d.Host, strconv.Itoa(d.Port))
 	if withDB {
-		name = d.Name
+		cfg.DBName = d.Name
 	}
-	// loc=UTC makes the driver parse DATETIME as UTC; time_zone pins the *session*
-	// so NOW()/CURRENT_TIMESTAMP in SQL agree with the UTC values Go writes.
-	params := []string{"parseTime=true", "charset=utf8mb4", "collation=utf8mb4_unicode_ci", "loc=UTC", "time_zone=%27%2B00%3A00%27"}
-	params = append(params, extraParams...)
-	return fmt.Sprintf("%s:%s@tcp(%s:%d)/%s?%s", d.User, d.Password, d.Host, d.Port, name, strings.Join(params, "&"))
+	cfg.ParseTime = true
+	cfg.Params = map[string]string{
+		"charset":   "utf8mb4",
+		"collation": "utf8mb4_unicode_ci",
+		"loc":       "UTC",
+		"time_zone": "'+00:00'",
+	}
+	for _, p := range extraParams {
+		k, v, ok := strings.Cut(p, "=")
+		if ok {
+			cfg.Params[k] = v
+		}
+	}
+	return cfg.FormatDSN()
 }
 
 type RedisConfig struct {
@@ -124,21 +139,8 @@ func Load() (*Config, error) {
 			CORSAllowedOrigins:   getList("CORS_ALLOWED_ORIGINS", []string{"http://localhost:3000"}),
 			LogLevel:             getStr("LOG_LEVEL", "info"),
 		},
-		DB: DBConfig{
-			Host:            getStr("DB_HOST", "127.0.0.1"),
-			Port:            getInt("DB_PORT", 3306),
-			User:            getStr("DB_USER", "root"),
-			Password:        getStr("DB_PASSWORD", ""),
-			Name:            getStr("DB_NAME", "kru"),
-			MaxOpenConns:    getInt("DB_MAX_OPEN_CONNS", 25),
-			MaxIdleConns:    getInt("DB_MAX_IDLE_CONNS", 10),
-			ConnMaxLifetime: time.Duration(getInt("DB_CONN_MAX_LIFETIME_MIN", 30)) * time.Minute,
-		},
-		Redis: RedisConfig{
-			Addr:     getStr("REDIS_ADDR", "127.0.0.1:6379"),
-			Password: getStr("REDIS_PASSWORD", ""),
-			DB:       getInt("REDIS_DB", 0),
-		},
+		DB:    loadDBConfig(),
+		Redis: loadRedisConfig(),
 		Auth: AuthConfig{
 			JWTSecret:        getStr("JWT_SECRET", ""),
 			JWTIssuer:        getStr("JWT_ISSUER", "kru"),
@@ -228,4 +230,24 @@ func getList(key string, def []string) []string {
 		}
 	}
 	return out
+}
+
+func firstStr(keys ...string) string {
+	for _, k := range keys {
+		if v := getStr(k, ""); v != "" {
+			return v
+		}
+	}
+	return ""
+}
+
+func firstInt(def int, keys ...string) int {
+	for _, k := range keys {
+		if v := getStr(k, ""); v != "" {
+			if n, err := strconv.Atoi(v); err == nil {
+				return n
+			}
+		}
+	}
+	return def
 }

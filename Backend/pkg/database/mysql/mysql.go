@@ -39,7 +39,12 @@ func Connect(ctx context.Context, opts Options) (*sqlx.DB, error) {
 	defer cancel()
 	if err := db.PingContext(pingCtx); err != nil {
 		_ = db.Close()
-		return nil, fmt.Errorf("mysql ping: %w", err)
+		parsed, _ := mysql.ParseDSN(opts.DSN)
+		addr := "unknown"
+		if parsed != nil && parsed.Addr != "" {
+			addr = parsed.Addr
+		}
+		return nil, fmt.Errorf("mysql ping %s: %w", addr, err)
 	}
 	return db, nil
 }

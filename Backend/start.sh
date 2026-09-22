@@ -13,12 +13,13 @@ fi
 export APP_PORT="${APP_PORT:-8080}"
 export APP_ENV="${APP_ENV:-production}"
 
-# Railway MySQL plugin (MYSQLHOST / MYSQLUSER / …). Explicit DB_* always wins.
-export DB_HOST="${DB_HOST:-${MYSQLHOST:-127.0.0.1}}"
-export DB_PORT="${DB_PORT:-${MYSQLPORT:-3306}}"
-export DB_USER="${DB_USER:-${MYSQLUSER:-root}}"
-export DB_PASSWORD="${DB_PASSWORD:-${MYSQLPASSWORD:-}}"
-export DB_NAME="${DB_NAME:-${MYSQLDATABASE:-kru}}"
+# Railway MySQL plugin. Do not export MYSQL_URL as DB_HOST — the Go driver
+# needs a DSN, which config.Load now builds from MYSQL_URL / MYSQLHOST / DB_*.
+export DB_HOST="${DB_HOST:-${MYSQLHOST:-${MYSQL_HOST:-}}}"
+export DB_PORT="${DB_PORT:-${MYSQLPORT:-${MYSQL_PORT:-}}}"
+export DB_USER="${DB_USER:-${MYSQLUSER:-${MYSQL_USER:-}}}"
+export DB_PASSWORD="${DB_PASSWORD:-${MYSQLPASSWORD:-${MYSQL_PASSWORD:-}}}"
+export DB_NAME="${DB_NAME:-${MYSQLDATABASE:-${MYSQL_DATABASE:-}}}"
 
 # Railway Redis plugin (REDISHOST / REDISPORT / REDISPASSWORD).
 if [ -z "${REDIS_ADDR:-}" ] && [ -n "${REDISHOST:-}" ]; then

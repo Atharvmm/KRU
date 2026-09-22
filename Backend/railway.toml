@@ -1,0 +1,12 @@
+# Config-as-code for the Backend service.
+# In Railway: set the service Root Directory to "Backend" (this folder).
+[build]
+builder = "RAILPACK"
+buildCommand = "mkdir -p bin && go build -o bin/kru-api ./cmd/api && go build -o bin/kru-migrate ./cmd/migrate"
+
+[deploy]
+startCommand = "sh start.sh"
+healthcheckPath = "/readyz"
+healthcheckTimeout = 30
+restartPolicyType = "ON_FAILURE"
+restartPolicyMaxRetries = 5

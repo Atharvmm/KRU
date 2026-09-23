@@ -32,3 +32,9 @@ VITE_API_URL=http://localhost:8080
 Leave it empty (default) to use the proxy.
 
 OAuth: set `OAUTH_SUCCESS_REDIRECT=http://localhost:5173/auth/callback` in the Backend `.env`.
+
+## Vercel
+
+This is a client-side SPA. `vercel.json` rewrites unknown paths to `index.html` so a refresh on `/discover` (or any React route) loads the app instead of a 404. Session tokens stay in `localStorage`, so you remain signed in after reload.
+
+Set the Vercel project **Root Directory** to `Frontend`.

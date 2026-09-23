@@ -6,6 +6,7 @@ import { Avatar } from "@/components/ui/Avatar";
 import { Button } from "@/components/ui/Button";
 import { Field, Input, Select, Textarea } from "@/components/ui/Field";
 import { catalogApi, profileApi } from "@/lib/endpoints";
+import { PROFILE_MEDIA_ENABLED } from "@/lib/config";
 import { useAuth } from "@/hooks/useAuth";
 import { useToast } from "@/hooks/useToast";
 import { ApiError } from "@/lib/api";
@@ -134,7 +135,7 @@ export function OnboardingPage() {
   }
 
   async function onFile(kind: "photo" | "resume", file?: File) {
-    if (!file) return;
+    if (!file || !PROFILE_MEDIA_ENABLED) return;
     const photoOk = ["image/jpeg", "image/png", "image/webp"].includes(file.type);
     const resumeOk = file.type === "application/pdf";
     if (kind === "photo" && !photoOk) {
@@ -277,46 +278,64 @@ export function OnboardingPage() {
 
           {step === 3 ? (
             <div className="flex flex-col gap-4">
-              <DropZone
-                label="Profile photo"
-                hint="JPG, PNG, or WebP."
-                accept="image/jpeg,image/png,image/webp"
-                cta={photoPreview || profile?.avatar_url ? "Replace photo" : "Choose photo"}
-                emptyTitle="Click to upload a photo"
-                emptyBody="or drag and drop it here"
-                icon={<ImagePlus size={22} strokeWidth={1.75} />}
-                uploading={uploading === "photo"}
-                preview={
-                  photoPreview || profile?.avatar_url ? (
-                    <Avatar src={photoPreview || profile?.avatar_url} name={profile?.full_name} size="lg" />
-                  ) : null
-                }
-                onFile={(file) => void onFile("photo", file)}
-              />
-              <DropZone
-                label="Resume"
-                hint="Optional PDF — it helps people decide faster."
-                accept="application/pdf"
-                cta={resumeName || profile?.resume_url ? "Replace PDF" : "Choose PDF"}
-                emptyTitle="Click to upload your resume"
-                emptyBody="PDF only — or drop the file here"
-                icon={<FileText size={22} strokeWidth={1.75} />}
-                uploading={uploading === "resume"}
-                preview={
-                  resumeName || profile?.resume_url ? (
-                    <div className="flex min-w-0 items-center gap-3">
-                      <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-primary-soft text-primary-deep">
-                        <FileText size={20} />
+              {PROFILE_MEDIA_ENABLED ? (
+                <DropZone
+                  label="Profile photo"
+                  hint="JPG, PNG, or WebP."
+                  accept="image/jpeg,image/png,image/webp"
+                  cta={photoPreview || profile?.avatar_url ? "Replace photo" : "Choose photo"}
+                  emptyTitle="Click to upload a photo"
+                  emptyBody="or drag and drop it here"
+                  icon={<ImagePlus size={22} strokeWidth={1.75} />}
+                  uploading={uploading === "photo"}
+                  preview={
+                    photoPreview || profile?.avatar_url ? (
+                      <Avatar src={photoPreview || profile?.avatar_url} name={profile?.full_name} size="lg" />
+                    ) : null
+                  }
+                  onFile={(file) => void onFile("photo", file)}
+                />
+              ) : (
+                <Field
+                  label="Profile photo"
+                  hint="Photo upload is paused until storage is ready. Your initials will show on your card."
+                >
+                  <div className="flex items-center gap-3">
+                    <Avatar name={profile?.full_name} size="lg" />
+                    <p className="text-[13px] text-muted">You can add a photo later.</p>
+                  </div>
+                </Field>
+              )}
+              {PROFILE_MEDIA_ENABLED ? (
+                <DropZone
+                  label="Resume"
+                  hint="Optional PDF — it helps people decide faster."
+                  accept="application/pdf"
+                  cta={resumeName || profile?.resume_url ? "Replace PDF" : "Choose PDF"}
+                  emptyTitle="Click to upload your resume"
+                  emptyBody="PDF only — or drop the file here"
+                  icon={<FileText size={22} strokeWidth={1.75} />}
+                  uploading={uploading === "resume"}
+                  preview={
+                    resumeName || profile?.resume_url ? (
+                      <div className="flex min-w-0 items-center gap-3">
+                        <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-primary-soft text-primary-deep">
+                          <FileText size={20} />
+                        </div>
+                        <div className="min-w-0">
+                          <p className="truncate text-[14px] font-semibold">{resumeName || "Resume uploaded"}</p>
+                          <p className="text-[12px] text-muted">PDF on your profile</p>
+                        </div>
                       </div>
-                      <div className="min-w-0">
-                        <p className="truncate text-[14px] font-semibold">{resumeName || "Resume uploaded"}</p>
-                        <p className="text-[12px] text-muted">PDF on your profile</p>
-                      </div>
-                    </div>
-                  ) : null
-                }
-                onFile={(file) => void onFile("resume", file)}
-              />
+                    ) : null
+                  }
+                  onFile={(file) => void onFile("resume", file)}
+                />
+              ) : (
+                <Field label="Resume" hint="Resume upload is paused until storage is ready.">
+                  <p className="text-[13px] text-muted">You can add a PDF later.</p>
+                </Field>
+              )}
             </div>
           ) : null}
 

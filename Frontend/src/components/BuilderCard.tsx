@@ -5,7 +5,7 @@ import { Avatar } from "@/components/ui/Avatar";
 import { Chip } from "@/components/ui/Card";
 import { ReportDialog } from "@/components/ReportDialog";
 import { useAuth } from "@/hooks/useAuth";
-import { mediaUrl } from "@/lib/config";
+import { mediaUrl, PROFILE_MEDIA_ENABLED } from "@/lib/config";
 import { cn } from "@/lib/cn";
 import { availabilityLabel, experienceLabel, intentLabel, summarizeCommitments } from "@/lib/format";
 import type { ProfileCard, ScoreBreakdown } from "@/types/api";
@@ -84,7 +84,9 @@ export function BuilderCard({
   const { user } = useAuth();
   const loc = [card.location_city, card.location_country].filter(Boolean).join(", ");
   const isOwn = user?.id === card.user_id;
-  const hasLinks = Boolean(card.resume_url || card.github_url || card.linkedin_url || card.portfolio_url);
+  const hasLinks = Boolean(
+    (PROFILE_MEDIA_ENABLED && card.resume_url) || card.github_url || card.linkedin_url || card.portfolio_url,
+  );
   const commitments = summarizeCommitments(card.commitments);
   const nameClass = cn(
     "font-bold tracking-tight text-ink hover:text-primary-deep",
@@ -208,7 +210,7 @@ export function BuilderCard({
 
       {hasLinks || !isOwn ? (
         <div className="flex flex-wrap items-center gap-2">
-          {card.resume_url ? (
+          {PROFILE_MEDIA_ENABLED && card.resume_url ? (
             <a
               href={mediaUrl(card.resume_url)}
               target="_blank"

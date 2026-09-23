@@ -9,7 +9,7 @@ import { Button } from "@/components/ui/Button";
 import { Card, Chip, Empty, Spinner } from "@/components/ui/Card";
 import { Avatar } from "@/components/ui/Avatar";
 import { matchApi } from "@/lib/endpoints";
-import { mediaUrl } from "@/lib/config";
+import { mediaUrl, PROFILE_MEDIA_ENABLED } from "@/lib/config";
 import { experienceLabel, relativeTime } from "@/lib/format";
 import { useToast } from "@/hooks/useToast";
 import { ApiError } from "@/lib/api";
@@ -244,7 +244,9 @@ function IncomingCard({ request: r }: { request: IncomingRequest }) {
   const loc = [from.location_city, from.location_country].filter(Boolean).join(", ");
   const hackName =
     isHackathon && r.context_id ? from.hackathons?.find((h) => h.id === r.context_id)?.name : undefined;
-  const hasLinks = Boolean(from.resume_url || from.github_url || from.linkedin_url || from.portfolio_url);
+  const hasLinks = Boolean(
+    (PROFILE_MEDIA_ENABLED && from.resume_url) || from.github_url || from.linkedin_url || from.portfolio_url,
+  );
 
   return (
     <Card className="p-5 sm:px-6 sm:py-5">
@@ -316,7 +318,7 @@ function IncomingCard({ request: r }: { request: IncomingRequest }) {
 
           {hasLinks ? (
             <div className="mt-4 flex flex-wrap items-center gap-2">
-              {from.resume_url ? (
+              {PROFILE_MEDIA_ENABLED && from.resume_url ? (
                 <a
                   href={mediaUrl(from.resume_url)}
                   target="_blank"

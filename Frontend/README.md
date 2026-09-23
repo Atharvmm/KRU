@@ -31,6 +31,8 @@ VITE_API_URL=http://localhost:8080
 
 Leave it empty (default) to use the proxy.
 
+Photo and resume uploads stay off until object storage (R2) is ready. Set `VITE_PROFILE_MEDIA_ENABLED=true` (and the matching Vercel env) to turn both back on. Unset or `false` shows initials instead of photos and hides resume upload/links.
+
 OAuth: set `OAUTH_SUCCESS_REDIRECT=http://localhost:5173/auth/callback` in the Backend `.env`.
 
 ## Vercel

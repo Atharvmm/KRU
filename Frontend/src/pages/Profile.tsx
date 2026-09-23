@@ -9,7 +9,7 @@ import { Card, Empty, Spinner } from "@/components/ui/Card";
 import { Field, Input, Select, Textarea } from "@/components/ui/Field";
 import { useConfirm } from "@/components/ui/ConfirmDialog";
 import { catalogApi, profileApi, safetyApi } from "@/lib/endpoints";
-import { mediaUrl } from "@/lib/config";
+import { mediaUrl, PROFILE_MEDIA_ENABLED } from "@/lib/config";
 import { useAuth } from "@/hooks/useAuth";
 import { useToast } from "@/hooks/useToast";
 import { ApiError } from "@/lib/api";
@@ -212,50 +212,76 @@ export function ProfilePage() {
           <Pills label="Skills" items={skills.data ?? []} selected={skillIds} onChange={setSkillIds} />
           <Pills label="Interests" items={interests.data ?? []} selected={interestIds} onChange={setInterestIds} />
           <div className="grid gap-4 sm:grid-cols-2">
-            <Field label="Photo" hint={profile.avatar_url ? "Current photo below — choose a file to replace it." : "JPG, PNG, or WebP."}>
+            <Field
+              label="Photo"
+              hint={
+                PROFILE_MEDIA_ENABLED
+                  ? profile.avatar_url
+                    ? "Current photo below — choose a file to replace it."
+                    : "JPG, PNG, or WebP."
+                  : "Photo upload is paused until storage is ready. Your initials show for now."
+              }
+            >
               <div className="flex items-center gap-3">
                 <Avatar src={profile.avatar_url} name={profile.full_name} size="lg" />
-                <div className="min-w-0 flex-1 space-y-1.5">
+                {PROFILE_MEDIA_ENABLED ? (
+                  <div className="min-w-0 flex-1 space-y-1.5">
+                    <input
+                      type="file"
+                      accept="image/jpeg,image/png,image/webp"
+                      onChange={(e) => {
+                        void onUpload("photo", e.target.files?.[0]);
+                        e.target.value = "";
+                      }}
+                    />
+                    {profile.avatar_url ? (
+                      <p className="truncate text-[12px] text-muted">Uploaded</p>
+                    ) : (
+                      <p className="text-[12px] text-muted">No photo yet</p>
+                    )}
+                  </div>
+                ) : (
+                  <p className="text-[12px] text-muted">Initials from {profile.full_name}</p>
+                )}
+              </div>
+            </Field>
+            <Field
+              label="Resume PDF"
+              hint={
+                PROFILE_MEDIA_ENABLED
+                  ? profile.resume_url
+                    ? "Current resume linked below — choose a file to replace it."
+                    : "PDF only."
+                  : "Resume upload is paused until storage is ready."
+              }
+            >
+              {PROFILE_MEDIA_ENABLED ? (
+                <div className="space-y-2">
+                  {profile.resume_url ? (
+                    <a
+                      href={mediaUrl(profile.resume_url)}
+                      target="_blank"
+                      rel="noreferrer"
+                      className="inline-flex items-center gap-1.5 rounded-full border border-line/80 bg-surface px-3 py-2 text-[12px] font-medium hover:bg-inset"
+                    >
+                      <FileText size={14} />
+                      View current resume
+                    </a>
+                  ) : (
+                    <p className="text-[12px] text-muted">No resume yet</p>
+                  )}
                   <input
                     type="file"
-                    accept="image/jpeg,image/png,image/webp"
+                    accept="application/pdf"
                     onChange={(e) => {
-                      void onUpload("photo", e.target.files?.[0]);
+                      void onUpload("resume", e.target.files?.[0]);
                       e.target.value = "";
                     }}
                   />
-                  {profile.avatar_url ? (
-                    <p className="truncate text-[12px] text-muted">Uploaded</p>
-                  ) : (
-                    <p className="text-[12px] text-muted">No photo yet</p>
-                  )}
                 </div>
-              </div>
-            </Field>
-            <Field label="Resume PDF" hint={profile.resume_url ? "Current resume linked below — choose a file to replace it." : "PDF only."}>
-              <div className="space-y-2">
-                {profile.resume_url ? (
-                  <a
-                    href={mediaUrl(profile.resume_url)}
-                    target="_blank"
-                    rel="noreferrer"
-                    className="inline-flex items-center gap-1.5 rounded-full border border-line/80 bg-surface px-3 py-2 text-[12px] font-medium hover:bg-inset"
-                  >
-                    <FileText size={14} />
-                    View current resume
-                  </a>
-                ) : (
-                  <p className="text-[12px] text-muted">No resume yet</p>
-                )}
-                <input
-                  type="file"
-                  accept="application/pdf"
-                  onChange={(e) => {
-                    void onUpload("resume", e.target.files?.[0]);
-                    e.target.value = "";
-                  }}
-                />
-              </div>
+              ) : (
+                <p className="text-[12px] text-muted">You can add a resume later.</p>
+              )}
             </Field>
           </div>
           <div className="flex flex-wrap gap-2">

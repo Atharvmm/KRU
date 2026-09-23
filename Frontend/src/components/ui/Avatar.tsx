@@ -1,4 +1,4 @@
-import { mediaUrl } from "@/lib/config";
+import { mediaUrl, PROFILE_MEDIA_ENABLED } from "@/lib/config";
 import { initials } from "@/lib/format";
 import { cn } from "@/lib/cn";
 
@@ -14,7 +14,7 @@ export function Avatar({
   className?: string;
 }) {
   const sizes = { sm: "h-8 w-8 text-[11px]", md: "h-10 w-10 text-[12px]", lg: "h-14 w-14 text-[16px]", xl: "h-20 w-20 text-[22px]" };
-  const url = mediaUrl(src);
+  const url = PROFILE_MEDIA_ENABLED ? mediaUrl(src) : "";
   return (
     <div
       className={cn(

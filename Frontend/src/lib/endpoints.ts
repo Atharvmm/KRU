@@ -1,4 +1,5 @@
 import { api, del, get, patch, post, put } from "./api";
+import { PROFILE_MEDIA_ENABLED } from "./config";
 import { idsParam, qs } from "./format";
 import type {
   AppNotification,
@@ -58,11 +59,17 @@ export const profileApi = {
   put: (body: ProfileUpdate) => put<ProfileMe>("/profile/me", body),
   card: (userId: number) => get<ProfileCard>(`/profiles/${userId}`),
   uploadPhoto: (file: File) => {
+    if (!PROFILE_MEDIA_ENABLED) {
+      return Promise.resolve({ data: { avatar_url: "" } });
+    }
     const fd = new FormData();
     fd.append("file", file);
     return api<{ avatar_url: string }>("/profile/photo", { method: "POST", body: fd });
   },
   uploadResume: (file: File) => {
+    if (!PROFILE_MEDIA_ENABLED) {
+      return Promise.resolve({ data: { resume_url: "" } });
+    }
     const fd = new FormData();
     fd.append("file", file);
     return api<{ resume_url: string }>("/profile/resume", { method: "POST", body: fd });

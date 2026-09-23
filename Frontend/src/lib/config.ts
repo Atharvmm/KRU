@@ -19,6 +19,9 @@ export function mediaUrl(path?: string | null) {
   return path.startsWith("/") ? `${origin}${path}` : `${origin}/${path}`;
 }
 
+/** Photo + resume uploads. Off until R2 (or other object storage) is wired. */
+export const PROFILE_MEDIA_ENABLED = import.meta.env.VITE_PROFILE_MEDIA_ENABLED === "true";
+
 export const ACCESS_KEY = "kru_access";
 export const REFRESH_KEY = "kru_refresh";
 export const MODE_KEY = "kru_mode";

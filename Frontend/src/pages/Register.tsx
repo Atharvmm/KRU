@@ -1,9 +1,9 @@
 import { useState, type FormEvent } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { useQuery } from "@tanstack/react-query";
-import { Github } from "lucide-react";
 import { Button } from "@/components/ui/Button";
 import { Field, Input } from "@/components/ui/Field";
+import { OAuthProviderIcon } from "@/components/OAuthProviderIcon";
 import { oauthStart, useAuth } from "@/hooks/useAuth";
 import { authApi } from "@/lib/endpoints";
 import { ApiError } from "@/lib/api";
@@ -77,7 +77,7 @@ export function RegisterPage() {
                 className="flex-1 inline-flex items-center justify-center gap-2 capitalize"
                 onClick={() => oauthStart(p)}
               >
-                {p === "github" ? <Github size={16} strokeWidth={1.75} aria-hidden /> : null}
+                <OAuthProviderIcon provider={p} />
                 {p}
               </Button>
             ))}

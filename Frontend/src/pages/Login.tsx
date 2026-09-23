@@ -1,6 +1,7 @@
 import { useState, type FormEvent, type ReactNode } from "react";
 import { Link, useLocation, useNavigate } from "react-router-dom";
 import { useQuery } from "@tanstack/react-query";
+import { Github } from "lucide-react";
 import { Logo } from "@/components/Logo";
 import { Button } from "@/components/ui/Button";
 import { Field, Input } from "@/components/ui/Field";
@@ -65,7 +66,14 @@ export function LoginPage() {
             <p className="text-center text-[12px] text-faint">or continue with</p>
             <div className="flex gap-2">
               {providers.data.map((p) => (
-                <Button key={p} type="button" variant="secondary" className="flex-1 capitalize" onClick={() => oauthStart(p)}>
+                <Button
+                  key={p}
+                  type="button"
+                  variant="secondary"
+                  className="flex-1 inline-flex items-center justify-center gap-2 capitalize"
+                  onClick={() => oauthStart(p)}
+                >
+                  {p === "github" ? <Github size={16} strokeWidth={1.75} aria-hidden /> : null}
                   {p}
                 </Button>
               ))}

@@ -38,15 +38,16 @@ export function AppShell() {
 
   const incoming = incomingQ.data?.length ?? 0;
   const unread = notifyQ.data?.meta?.unread_count ?? 0;
+  const chatLayout = loc.pathname === "/chat" || loc.pathname.startsWith("/chat/");
 
   return (
     <ChatSocketProvider enabled={isAuthed}>
-    <div className="grain min-h-screen bg-canvas text-ink">
-      <header className="sticky top-0 z-50 border-b border-line/40 bg-canvas/70 backdrop-blur-xl">
-        <div className="mx-auto flex h-16 max-w-[1560px] items-center justify-between gap-4 px-4 sm:px-6">
-          <div className="flex min-w-0 items-center gap-6">
+    <div className={cn("grain bg-canvas text-ink", chatLayout ? "flex h-dvh flex-col overflow-hidden" : "min-h-screen")}>
+      <header className={cn("z-50 shrink-0 border-b border-line/40 bg-canvas/70 backdrop-blur-xl", !chatLayout && "sticky top-0")}>
+        <div className="mx-auto flex h-16 min-w-0 max-w-[1560px] items-center justify-between gap-3 px-4 sm:gap-4 sm:px-6">
+          <div className="flex min-w-0 items-center gap-3 sm:gap-6">
             <Logo />
-            <nav className="hidden items-center gap-0.5 rounded-full border border-line/60 bg-surface/80 p-1 shadow-[var(--shadow-card)] xl:flex">
+            <nav className="hidden min-w-0 items-center gap-0.5 overflow-x-auto rounded-full border border-line/60 bg-surface/80 p-1 shadow-[var(--shadow-card)] xl:flex">
               {links.map((l) => {
                 const active = loc.pathname === l.to || loc.pathname.startsWith(l.to + "/");
                 return (
@@ -54,7 +55,7 @@ export function AppShell() {
                     key={l.to}
                     to={l.to}
                     className={cn(
-                      "flex items-center gap-1.5 rounded-full px-3.5 py-1.5 text-[13px] font-medium",
+                      "flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full px-3.5 py-1.5 text-[13px] font-medium",
                       active
                         ? "bg-primary-soft text-primary-deep shadow-sm"
                         : "text-muted hover:bg-inset hover:text-ink",
@@ -72,10 +73,10 @@ export function AppShell() {
             </nav>
           </div>
 
-          <div className="flex items-center gap-2 sm:gap-3">
+          <div className="flex shrink-0 items-center gap-2 sm:gap-3">
             <button
               onClick={() => setCmd(true)}
-              className="hidden h-9 w-56 items-center gap-2 rounded-full border border-line/80 bg-surface/90 px-3 text-[13px] text-faint shadow-[var(--shadow-card)] lg:flex"
+              className="hidden h-9 w-40 items-center gap-2 rounded-full border border-line/80 bg-surface/90 px-3 text-[13px] text-faint shadow-[var(--shadow-card)] lg:flex xl:w-56"
             >
               <Search size={16} />
               <span className="flex-1 text-left">Search…</span>
@@ -104,7 +105,12 @@ export function AppShell() {
         </div>
       </header>
 
-      <main className="mx-auto w-full max-w-[1560px] pb-24 xl:pb-8">
+      <main
+        className={cn(
+          "mx-auto w-full max-w-[1560px]",
+          chatLayout ? "flex min-h-0 flex-1 flex-col overflow-hidden pb-16 xl:pb-0" : "pb-24 xl:pb-8",
+        )}
+      >
         <Outlet />
       </main>
 

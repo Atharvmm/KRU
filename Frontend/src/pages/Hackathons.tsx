@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useMemo, useState } from "react";
 import { Link, useNavigate, useParams } from "react-router-dom";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Button } from "@/components/ui/Button";
@@ -8,14 +8,23 @@ import { Field, Input, Textarea } from "@/components/ui/Field";
 import { Modal } from "@/components/ui/Modal";
 import { useConfirm } from "@/components/ui/ConfirmDialog";
 import { hackathonApi } from "@/lib/endpoints";
-import { formatRange } from "@/lib/format";
+import { formatRange, isRegistrationOpen } from "@/lib/format";
 import { useMode } from "@/hooks/useMode";
 import { useToast } from "@/hooks/useToast";
 import { ApiError } from "@/lib/api";
+import type { Hackathon } from "@/types/api";
 
 export function HackathonsPage() {
   const [open, setOpen] = useState(false);
   const list = useQuery({ queryKey: ["hackathons"], queryFn: async () => (await hackathonApi.list()).data });
+  const { openHacks, pastHacks } = useMemo(() => {
+    const rows = list.data ?? [];
+    return {
+      openHacks: rows.filter((h) => isRegistrationOpen(h)),
+      pastHacks: rows.filter((h) => !isRegistrationOpen(h)).sort((a, b) => +new Date(b.starts_at) - +new Date(a.starts_at)),
+    };
+  }, [list.data]);
+
   return (
     <div className="px-4 py-8 sm:px-6">
       <div className="mb-6 flex flex-wrap items-end justify-between gap-3">
@@ -27,24 +36,45 @@ export function HackathonsPage() {
       </div>
       {list.isLoading ? <Spinner /> : null}
       {!list.data?.length && !list.isLoading ? <Empty title="No hackathons yet" body="Create one for your campus or community." /> : null}
-      <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
-        {list.data?.map((h) => (
-          <Link key={h.id} to={`/hackathons/${h.id}`} className="block">
-            <Card className="h-full transition hover:border-line-strong">
-              <div className="flex items-start justify-between gap-2">
-                <h2 className="text-[16px] font-semibold">{h.name}</h2>
-                {h.joined ? <Chip tone="sage">Joined</Chip> : <Chip>{h.status}</Chip>}
-              </div>
-              <p className="mt-2 line-clamp-3 text-[13px] leading-5 text-muted">{h.description}</p>
-              <p className="mt-3 text-[11px] font-medium text-faint">
-                {formatRange(h.starts_at, h.ends_at)} · {h.participant_count} builders
-              </p>
-            </Card>
-          </Link>
-        ))}
-      </div>
+      {openHacks.length ? (
+        <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
+          {openHacks.map((h) => (
+            <HackathonCard key={h.id} h={h} />
+          ))}
+        </div>
+      ) : null}
+      {!list.isLoading && !openHacks.length && pastHacks.length ? (
+        <p className="mb-8 text-[14px] text-muted">No open hackathons right now. Past events are listed below.</p>
+      ) : null}
+      {pastHacks.length ? (
+        <section className={openHacks.length ? "mt-10" : undefined}>
+          <h2 className="mb-4 text-[16px] font-semibold tracking-tight">Past hackathons</h2>
+          <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
+            {pastHacks.map((h) => (
+              <HackathonCard key={h.id} h={h} past />
+            ))}
+          </div>
+        </section>
+      ) : null}
       <CreateHackathon open={open} onClose={() => setOpen(false)} />
     </div>
+  );
+}
+
+function HackathonCard({ h, past = false }: { h: Hackathon; past?: boolean }) {
+  return (
+    <Link to={`/hackathons/${h.id}`} className="block">
+      <Card className={`h-full transition hover:border-line-strong ${past ? "opacity-90" : ""}`}>
+        <div className="flex items-start justify-between gap-2">
+          <h2 className="text-[16px] font-semibold">{h.name}</h2>
+          {h.joined ? <Chip tone="sage">Joined</Chip> : past ? <Chip>Closed</Chip> : <Chip>{h.status}</Chip>}
+        </div>
+        <p className="mt-2 line-clamp-3 text-[13px] leading-5 text-muted">{h.description}</p>
+        <p className="mt-3 text-[11px] font-medium text-faint">
+          {formatRange(h.starts_at, h.ends_at)} · {h.participant_count} builders
+        </p>
+      </Card>
+    </Link>
   );
 }
 
@@ -130,6 +160,8 @@ export function HackathonDetailPage() {
   if (hack.isLoading) return <Spinner />;
   if (!hack.data) return <Empty title="Hackathon not found" />;
   const h = hack.data;
+  const open = isRegistrationOpen(h);
+  const canJoin = open && !h.joined;
 
   return (
     <div className="px-4 py-8 sm:px-6">
@@ -139,19 +171,24 @@ export function HackathonDetailPage() {
           <p className="mt-1 text-[14px] text-muted">
             {formatRange(h.starts_at, h.ends_at)} · {h.is_online ? "Online" : h.location} · max team {h.max_team_size}
           </p>
+          {!open ? (
+            <p className="mt-2 text-[13px] font-medium text-faint">Registration has closed for this hackathon.</p>
+          ) : null}
         </div>
         <div className="flex gap-2">
           {h.joined ? (
             <>
-              <Button
-                onClick={() => {
-                  setMode("hackathon");
-                  setHackathonId(h.id);
-                  nav("/discover");
-                }}
-              >
-                Find teammates
-              </Button>
+              {open ? (
+                <Button
+                  onClick={() => {
+                    setMode("hackathon");
+                    setHackathonId(h.id);
+                    nav("/discover");
+                  }}
+                >
+                  Find teammates
+                </Button>
+              ) : null}
               <Button
                 variant="secondary"
                 onClick={() =>
@@ -166,10 +203,12 @@ export function HackathonDetailPage() {
                 Leave
               </Button>
             </>
-          ) : (
+          ) : canJoin ? (
             <Button onClick={() => join.mutate()} disabled={join.isPending}>
               Join event
             </Button>
+          ) : (
+            <Button disabled>Registration closed</Button>
           )}
         </div>
       </div>

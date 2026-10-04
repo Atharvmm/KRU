@@ -212,6 +212,7 @@ export type Hackathon = {
   status: string;
   participant_count: number;
   joined: boolean;
+  registration_open: boolean;
   created_at: string;
 };
 

@@ -19,8 +19,8 @@ type Usecase struct {
 
 func NewUsecase(repo *Repository, bus eventbus.Bus) *Usecase { return &Usecase{repo: repo, bus: bus} }
 
-func (u *Usecase) List(ctx context.Context, viewerID uint64, status string, limit, offset int) ([]View, error) {
-	rows, err := u.repo.List(ctx, viewerID, status, limit, offset)
+func (u *Usecase) List(ctx context.Context, viewerID uint64, status string, openOnly bool, limit, offset int) ([]View, error) {
+	rows, err := u.repo.List(ctx, viewerID, status, openOnly, limit, offset)
 	if err != nil {
 		return nil, apperror.Internal(err)
 	}
@@ -72,10 +72,10 @@ func (u *Usecase) Join(ctx context.Context, userID, hackathonID uint64, req Join
 		}
 		return nil, apperror.Internal(err)
 	}
-	if h.Status == "completed" || h.Status == "cancelled" {
-		return nil, apperror.Conflict("this hackathon is no longer open")
-	}
-	if h.RegistrationDeadline.Valid && time.Now().After(h.RegistrationDeadline.Time) {
+	if !h.IsRegistrationOpen(time.Now()) {
+		if h.Status == "completed" || h.Status == "cancelled" {
+			return nil, apperror.Conflict("this hackathon is no longer open")
+		}
 		return nil, apperror.Conflict("registration deadline has passed")
 	}
 	looking := true
@@ -122,6 +122,18 @@ func (u *Usecase) Participants(ctx context.Context, hackathonID uint64, lookingO
 // IsParticipant is used by discovery to validate hackathon-mode requests.
 func (u *Usecase) IsParticipant(ctx context.Context, hackathonID, userID uint64) (bool, error) {
 	return u.repo.IsParticipant(ctx, hackathonID, userID)
+}
+
+// IsRegistrationOpen is used by discovery to hide past/closed hackathons.
+func (u *Usecase) IsRegistrationOpen(ctx context.Context, hackathonID uint64) (bool, error) {
+	h, err := u.repo.Get(ctx, 0, hackathonID)
+	if err != nil {
+		if mysql.IsNoRows(err) {
+			return false, apperror.NotFound("hackathon not found")
+		}
+		return false, apperror.Internal(err)
+	}
+	return h.IsRegistrationOpen(time.Now()), nil
 }
 
 func views(rows []Hackathon) []View {

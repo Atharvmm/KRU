@@ -30,6 +30,20 @@ export function formatRange(start?: string | null, end?: string | null) {
   return b ? `${a} – ${b}` : a;
 }
 
+/** Registration is open until the deadline, or until starts_at when no deadline is set. */
+export function isRegistrationOpen(h: {
+  status?: string;
+  registration_deadline?: string | null;
+  starts_at?: string | null;
+}) {
+  if (h.status === "completed" || h.status === "cancelled") return false;
+  const cutoff = h.registration_deadline || h.starts_at;
+  if (!cutoff) return false;
+  const at = new Date(cutoff).getTime();
+  if (Number.isNaN(at)) return false;
+  return at > Date.now();
+}
+
 export function countdown(iso?: string | null) {
   if (!iso) return "";
   const ms = new Date(iso).getTime() - Date.now();

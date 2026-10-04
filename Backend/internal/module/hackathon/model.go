@@ -43,7 +43,22 @@ type View struct {
 	Status               string     `json:"status"`
 	ParticipantCount     int        `json:"participant_count"`
 	Joined               bool       `json:"joined"`
-	CreatedAt            time.Time  `json:"created_at"`
+	// RegistrationOpen is false once the deadline has passed (or starts_at when
+	// no deadline is set), or when the event is completed/cancelled.
+	RegistrationOpen bool      `json:"registration_open"`
+	CreatedAt        time.Time `json:"created_at"`
+}
+
+// IsRegistrationOpen reports whether new participants may still join.
+func (h Hackathon) IsRegistrationOpen(now time.Time) bool {
+	if h.Status == "completed" || h.Status == "cancelled" {
+		return false
+	}
+	cutoff := h.StartsAt
+	if h.RegistrationDeadline.Valid {
+		cutoff = h.RegistrationDeadline.Time
+	}
+	return !now.After(cutoff)
 }
 
 func (h Hackathon) View() View {
@@ -51,7 +66,7 @@ func (h Hackathon) View() View {
 		ID: h.ID, Name: h.Name, Slug: h.Slug, Description: h.Description.String, Organizer: h.Organizer.String,
 		WebsiteURL: h.WebsiteURL.String, Location: h.Location.String, IsOnline: h.IsOnline, StartsAt: h.StartsAt,
 		EndsAt: h.EndsAt, MaxTeamSize: h.MaxTeamSize, Status: h.Status, ParticipantCount: h.ParticipantCount,
-		Joined: h.Joined, CreatedAt: h.CreatedAt,
+		Joined: h.Joined, RegistrationOpen: h.IsRegistrationOpen(time.Now()), CreatedAt: h.CreatedAt,
 	}
 	if h.RegistrationDeadline.Valid {
 		t := h.RegistrationDeadline.Time

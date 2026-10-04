@@ -32,9 +32,10 @@ export function ChatPage() {
   const selected = Number(conversationId) || active[0]?.id;
 
   return (
-    <div className="flex min-h-[calc(100vh-4rem)] flex-col lg:flex-row">
-      <aside className="w-full shrink-0 border-b border-line/70 bg-surface/40 lg:w-[340px] lg:border-r lg:border-b-0">
-        <div className="flex items-center justify-between px-4 py-4">
+    <div className="flex min-h-0 flex-1 flex-col overflow-hidden">
+    <div className="grid min-h-0 flex-1 grid-rows-[minmax(0,38%)_minmax(0,1fr)] overflow-hidden lg:grid-cols-[340px_minmax(0,1fr)] lg:grid-rows-1">
+      <aside className="flex min-h-0 flex-col overflow-hidden border-b border-line/70 bg-surface/40 lg:border-r lg:border-b-0">
+        <div className="flex shrink-0 items-center justify-between px-4 py-4">
           <h1 className="text-[16px] font-semibold">Chat</h1>
           <div className="flex gap-1">
             <Button size="sm" variant="ghost" onClick={() => setRules(true)}>
@@ -45,7 +46,7 @@ export function ChatPage() {
             </Button>
           </div>
         </div>
-        <div className="flex gap-1 px-3 pb-3">
+        <div className="flex shrink-0 gap-1 px-3 pb-3">
           {["", "project", "hackathon"].map((m) => (
             <button
               key={m || "all"}
@@ -59,15 +60,15 @@ export function ChatPage() {
             </button>
           ))}
         </div>
-        {pending.length ? (
-          <div className="px-3 pb-2">
-            <div className="mb-1 text-[10px] font-semibold uppercase tracking-[0.08em] text-faint">Invites</div>
-            {pending.map((c) => (
-              <InviteRow key={c.id} conv={c} />
-            ))}
-          </div>
-        ) : null}
-        <div className="max-h-[50vh] overflow-y-auto lg:max-h-[calc(100vh-12rem)]">
+        <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain">
+          {pending.length ? (
+            <div className="px-3 pb-2">
+              <div className="mb-1 text-[10px] font-semibold uppercase tracking-[0.08em] text-faint">Invites</div>
+              {pending.map((c) => (
+                <InviteRow key={c.id} conv={c} />
+              ))}
+            </div>
+          ) : null}
           {list.isLoading ? <Spinner /> : null}
           {!active.length && !list.isLoading ? (
             <p className="px-4 py-8 text-center text-[13px] text-muted">Matches open a thread here.</p>
@@ -97,9 +98,16 @@ export function ChatPage() {
           ))}
         </div>
       </aside>
-      <section className="min-w-0 flex-1">
-        {selected ? <Thread id={selected} /> : <Empty title="Pick a conversation" />}
+      <section className="flex min-h-0 min-w-0 flex-col overflow-hidden">
+        {selected ? (
+          <Thread id={selected} />
+        ) : (
+          <div className="flex min-h-0 flex-1 items-center justify-center p-6">
+            <Empty title="Pick a conversation" />
+          </div>
+        )}
       </section>
+    </div>
       <Modal open={rules} onClose={() => setRules(false)} title="Chat rules">
         <ul className="list-disc space-y-2 pl-5 text-[14px] leading-6 text-muted">
           <li>Keep the conversation about the work. Be direct and kind.</li>
@@ -174,16 +182,21 @@ function Thread({ id }: { id: number }) {
   const msgs = useQuery({ queryKey: ["chat", "messages", id], queryFn: async () => (await chatApi.messages(id)).data });
   const prompts = useQuery({ queryKey: ["chat", "prompts"], queryFn: async () => (await chatApi.prompts()).data });
   const matchId = conv.data?.match_id;
+  // The API pages newest-first. Chat reads top-to-bottom, so keep chronological order.
+  const ordered = useMemo(
+    () => [...(msgs.data ?? [])].sort((a, b) => a.id - b.id),
+    [msgs.data],
+  );
 
   useEffect(() => {
     bottom.current?.scrollIntoView({ behavior: "smooth" });
-    const last = msgs.data?.[msgs.data.length - 1];
+    const last = ordered[ordered.length - 1];
     if (last) {
       chatApi.read(id, last.id).catch(() => {});
       sock.read(id, last.id);
       qc.invalidateQueries({ queryKey: ["chat", "conversations"] });
     }
-  }, [msgs.data, id, sock, qc]);
+  }, [ordered, id, sock, qc]);
 
   async function send(e?: FormEvent, body?: string, type?: string) {
     e?.preventDefault();
@@ -201,22 +214,21 @@ function Thread({ id }: { id: number }) {
   }
 
   const name = titleOf(conv.data, user?.id);
-  const all = msgs.data ?? [];
   const isMatchWelcome = (m: { type: string; body: string }) =>
     m.type === "system" && m.body.startsWith("You matched!");
   // Legacy rows that were stored as messages — treat as empty-state note, not chat history.
-  const messages = all.filter((m) => !isMatchWelcome(m));
+  const messages = ordered.filter((m) => !isMatchWelcome(m));
   const hasUserMessages = messages.some((m) => m.type !== "system");
   const showMatchNote = Boolean(conv.data?.match_id) && !hasUserMessages;
 
   return (
-    <div className="flex h-[calc(100vh-8rem)] flex-col lg:h-[calc(100vh-4rem)]">
-      <header className="flex items-center justify-between border-b border-line/70 px-4 py-3">
-        <div>
-          <div className="font-semibold">{name}</div>
-          <div className="text-[12px] capitalize text-muted">{conv.data?.match_mode || conv.data?.type}</div>
+    <div className="flex min-h-0 flex-1 flex-col">
+      <header className="flex shrink-0 flex-wrap items-center justify-between gap-x-3 gap-y-2 border-b border-line/70 px-4 py-3">
+        <div className="min-w-0">
+          <div className="truncate font-semibold">{name}</div>
+          <div className="truncate text-[12px] capitalize text-muted">{conv.data?.match_mode || conv.data?.type}</div>
         </div>
-        <div className="flex items-center gap-2">
+        <div className="flex max-w-full flex-wrap items-center justify-end gap-1.5">
           {matchId ? <CommitBar matchId={matchId} /> : null}
           {matchId ? (
             <Button
@@ -272,7 +284,7 @@ function Thread({ id }: { id: number }) {
           ) : null}
         </div>
       </header>
-      <div className="flex-1 space-y-3 overflow-y-auto px-4 py-4">
+      <div className="min-h-0 flex-1 space-y-3 overflow-y-auto overscroll-contain px-4 py-4">
         {msgs.isLoading ? <Spinner /> : null}
         {showMatchNote ? (
           <p className="mx-auto max-w-sm px-4 py-10 text-center text-[13px] leading-5 text-muted">
@@ -307,7 +319,7 @@ function Thread({ id }: { id: number }) {
         <div ref={bottom} />
       </div>
       {(messages.filter((m) => m.type !== "system").length ?? 0) < 3 && prompts.data?.length ? (
-        <div className="flex gap-2 overflow-x-auto px-4 pb-2">
+        <div className="flex shrink-0 gap-2 overflow-x-auto px-4 pb-2">
           {prompts.data.slice(0, 4).map((p) => (
             <button
               key={p}
@@ -319,7 +331,7 @@ function Thread({ id }: { id: number }) {
           ))}
         </div>
       ) : null}
-      <form onSubmit={send} className="flex gap-2 border-t border-line/70 bg-surface/50 p-3">
+      <form onSubmit={send} className="flex shrink-0 gap-2 border-t border-line/70 bg-surface/50 p-3">
         <input
           value={text}
           onChange={(e) => {
@@ -327,7 +339,7 @@ function Thread({ id }: { id: number }) {
             sock.typing(id);
           }}
           placeholder="Message"
-          className="h-11 flex-1 rounded-full border border-line/80 bg-surface px-4 text-[14px] outline-none focus:border-primary focus:ring-[4px] focus:ring-ring/15"
+          className="h-11 min-w-0 flex-1 rounded-full border border-line/80 bg-surface px-4 text-[14px] outline-none focus:border-primary focus:ring-[4px] focus:ring-ring/15"
         />
         <Button type="submit" disabled={!text.trim()}>
           <Send size={16} />
@@ -345,7 +357,7 @@ function CommitBar({ matchId }: { matchId: number }) {
   const match = useQuery({ queryKey: ["match", matchId], queryFn: async () => (await matchApi.get(matchId)).data });
   if (!match.data || match.data.my_commitment === "committed") return null;
   return (
-    <div className="flex gap-2">
+    <div className="flex flex-wrap gap-2">
       <Button
         size="sm"
         onClick={() =>

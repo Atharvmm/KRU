@@ -123,7 +123,10 @@ export const matchApi = {
 };
 
 export const hackathonApi = {
-  list: (status?: string) => get<Hackathon[], Pagination>(`/hackathons${qs({ status, limit: 50 })}`),
+  list: (opts?: { status?: string; open?: boolean }) =>
+    get<Hackathon[], Pagination>(
+      `/hackathons${qs({ status: opts?.status, open: opts?.open ? "1" : undefined, limit: 50 })}`,
+    ),
   mine: () => get<Hackathon[]>("/hackathons/mine"),
   get: (id: number) => get<Hackathon>(`/hackathons/${id}`),
   create: (body: Record<string, unknown>) => post<Hackathon>("/hackathons", body),

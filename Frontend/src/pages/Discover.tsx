@@ -15,7 +15,7 @@ import { useToast } from "@/hooks/useToast";
 import { catalogApi, discoveryApi, hackathonApi, matchApi, projectApi } from "@/lib/endpoints";
 import { ApiError } from "@/lib/api";
 import { cn } from "@/lib/cn";
-import { countdown, relativeTime } from "@/lib/format";
+import { countdown, isRegistrationOpen, relativeTime } from "@/lib/format";
 import type { DeckCard, DeckFilters } from "@/types/api";
 
 export function DiscoverPage() {
@@ -29,10 +29,18 @@ export function DiscoverPage() {
   const [pitchOpen, setPitchOpen] = useState(false);
 
   const quotaQ = useQuery({ queryKey: ["quota"], queryFn: async () => (await matchApi.quota()).data });
-  const hacksQ = useQuery({ queryKey: ["hackathons", "mine"], queryFn: async () => (await hackathonApi.mine()).data });
-  const allHacksQ = useQuery({ queryKey: ["hackathons"], queryFn: async () => (await hackathonApi.list()).data });
+  const hacksQ = useQuery({ queryKey: ["hackathons"], queryFn: async () => (await hackathonApi.list()).data });
   const projectsQ = useQuery({ queryKey: ["projects", "mine"], queryFn: async () => (await projectApi.mine()).data });
   const incomingQ = useQuery({ queryKey: ["requests", "incoming"], queryFn: async () => (await matchApi.incoming()).data });
+
+  const openHacks = (hacksQ.data ?? []).filter((h) => isRegistrationOpen(h));
+
+  useEffect(() => {
+    if (mode !== "hackathon" || hackathonId == null || hacksQ.isLoading) return;
+    if (!openHacks.some((h) => h.id === hackathonId)) {
+      setHackathonId(null);
+    }
+  }, [mode, hackathonId, openHacks, hacksQ.isLoading, setHackathonId]);
 
   const canFetch = mode === "project" || (mode === "hackathon" && !!hackathonId);
   const deckQ = useQuery({
@@ -103,7 +111,7 @@ export function DiscoverPage() {
   const quota = quotaQ.data;
   const likesLeft = quota ? Math.max(0, quota.likes_limit - quota.likes_used) : 0;
   const supersLeft = quota ? Math.max(0, quota.super_likes_limit - quota.super_likes_used) : 0;
-  const activeHack = (hacksQ.data ?? []).find((h) => h.id === hackathonId) ?? (allHacksQ.data ?? []).find((h) => h.id === hackathonId);
+  const activeHack = openHacks.find((h) => h.id === hackathonId);
 
   return (
     <div>
@@ -132,11 +140,10 @@ export function DiscoverPage() {
                     type="button"
                     onClick={() => setMode("hackathon")}
                     className={cn(
-                      "flex items-center gap-1.5 rounded-full px-2.5 py-1",
+                      "rounded-full px-2.5 py-1",
                       mode === "hackathon" ? "bg-primary-soft font-semibold text-primary-deep shadow-sm" : "text-muted hover:text-ink",
                     )}
                   >
-                    {mode === "hackathon" ? <span className="h-1.5 w-1.5 rounded-full bg-primary" /> : null}
                     a hackathon
                   </button>
                 </div>
@@ -148,7 +155,7 @@ export function DiscoverPage() {
                   onChange={(next) => setHackathonId(next ? Number(next) : null)}
                   options={[
                     { value: "", label: "Select a hackathon" },
-                    ...(allHacksQ.data ?? []).map((h) => ({
+                    ...openHacks.map((h) => ({
                       value: String(h.id),
                       label: h.joined ? h.name : `${h.name} (join first)`,
                     })),

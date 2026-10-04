@@ -24,7 +24,8 @@ func (h *Handler) RegisterRoutes(protected *gin.RouterGroup) {
 
 func (h *Handler) list(c *gin.Context) {
 	p := httpx.GetPagination(c, 20, 100)
-	out, err := h.uc.List(c.Request.Context(), middleware.UserID(c), c.Query("status"), p.Limit, p.Offset)
+	openOnly := c.Query("open") == "1" || c.Query("open") == "true"
+	out, err := h.uc.List(c.Request.Context(), middleware.UserID(c), c.Query("status"), openOnly, p.Limit, p.Offset)
 	if err != nil {
 		httpx.Error(c, err)
 		return

@@ -20,6 +20,7 @@ import (
 // HackathonMembership is satisfied by the hackathon usecase.
 type HackathonMembership interface {
 	IsParticipant(ctx context.Context, hackathonID, userID uint64) (bool, error)
+	IsRegistrationOpen(ctx context.Context, hackathonID uint64) (bool, error)
 }
 
 // ProjectOwnership is satisfied by the project usecase.
@@ -142,6 +143,13 @@ func (u *Usecase) validate(ctx context.Context, viewerID uint64, req *DeckReques
 	if req.Mode == ModeHackathon {
 		if req.HackathonID == 0 {
 			return apperror.Validation("hackathon_id is required in hackathon mode")
+		}
+		open, err := u.hacks.IsRegistrationOpen(ctx, req.HackathonID)
+		if err != nil {
+			return err
+		}
+		if !open {
+			return apperror.Conflict("registration for this hackathon has closed")
 		}
 		ok, err := u.hacks.IsParticipant(ctx, req.HackathonID, viewerID)
 		if err != nil {

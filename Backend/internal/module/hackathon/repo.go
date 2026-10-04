@@ -15,11 +15,20 @@ const cols = `h.id, h.name, h.slug, h.description, h.organizer, h.website_url, h
 	(SELECT COUNT(*) FROM hackathon_participants hp WHERE hp.hackathon_id = h.id) AS participant_count,
 	EXISTS (SELECT 1 FROM hackathon_participants hp2 WHERE hp2.hackathon_id = h.id AND hp2.user_id = ?) AS joined`
 
-func (r *Repository) List(ctx context.Context, viewerID uint64, status string, limit, offset int) ([]Hackathon, error) {
+func (r *Repository) List(ctx context.Context, viewerID uint64, status string, openOnly bool, limit, offset int) ([]Hackathon, error) {
 	var out []Hackathon
+	openFlag := 0
+	if openOnly {
+		openFlag = 1
+	}
+	// openOnly: still accepting registration (deadline if set, otherwise starts_at).
 	err := r.db.SelectContext(ctx, &out, `SELECT `+cols+` FROM hackathons h
 		WHERE (? = '' OR h.status = ?) AND h.status <> 'cancelled'
-		ORDER BY h.starts_at ASC LIMIT ? OFFSET ?`, viewerID, status, status, limit, offset)
+		AND (? = 0 OR (
+			h.status NOT IN ('completed', 'cancelled')
+			AND COALESCE(h.registration_deadline, h.starts_at) >= NOW(3)
+		))
+		ORDER BY h.starts_at ASC LIMIT ? OFFSET ?`, viewerID, status, status, openFlag, limit, offset)
 	return out, err
 }
 

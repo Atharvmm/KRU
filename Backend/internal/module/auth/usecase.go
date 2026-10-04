@@ -15,6 +15,7 @@ import (
 	"github.com/Atharvmm/KRU/pkg/cache"
 	"github.com/Atharvmm/KRU/pkg/database/mysql"
 	"github.com/Atharvmm/KRU/pkg/eventbus"
+	"github.com/Atharvmm/KRU/pkg/moderation"
 )
 
 const (
@@ -45,6 +46,9 @@ type ClientMeta struct {
 // ---------------------------------------------------------------- register/login
 
 func (u *Usecase) Register(ctx context.Context, req RegisterRequest, meta ClientMeta) (*AuthResponse, error) {
+	if err := moderation.Check(req.FullName); err != nil {
+		return nil, err
+	}
 	email := normalizeEmail(req.Email)
 	hash, err := password.Hash(req.Password)
 	if err != nil {
@@ -271,8 +275,11 @@ func (u *Usecase) OAuthCallback(ctx context.Context, provider, code, state strin
 		}
 		if err != nil { // 3. brand-new user
 			name := ident.Name
-			if name == "" {
+			if name == "" || moderation.Check(name) != nil {
 				name = strings.Split(email, "@")[0]
+			}
+			if moderation.Check(name) != nil {
+				name = "Builder"
 			}
 			id, cerr := u.repo.CreateUser(ctx, email, nil, name, "", ident.AvatarURL, ident.EmailVerified)
 			if cerr != nil {

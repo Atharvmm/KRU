@@ -5,6 +5,7 @@ import (
 
 	"github.com/Atharvmm/KRU/pkg/apperror"
 	"github.com/Atharvmm/KRU/pkg/database/mysql"
+	"github.com/Atharvmm/KRU/pkg/moderation"
 )
 
 type Usecase struct{ repo *Repository }
@@ -43,6 +44,9 @@ func (u *Usecase) Browse(ctx context.Context, viewerID uint64, f ListFilter) ([]
 }
 
 func (u *Usecase) Create(ctx context.Context, ownerID uint64, req CreateRequest) (*View, error) {
+	if err := moderation.Check(req.Title, req.Description); err != nil {
+		return nil, err
+	}
 	id, err := u.repo.Create(ctx, ownerID, req)
 	if err != nil {
 		return nil, apperror.Internal(err)
@@ -51,6 +55,9 @@ func (u *Usecase) Create(ctx context.Context, ownerID uint64, req CreateRequest)
 }
 
 func (u *Usecase) Update(ctx context.Context, userID, id uint64, req UpdateRequest) (*View, error) {
+	if err := moderation.CheckOptional(req.Title, req.Description); err != nil {
+		return nil, err
+	}
 	if err := u.assertOwner(ctx, userID, id); err != nil {
 		return nil, err
 	}

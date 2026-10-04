@@ -10,6 +10,7 @@ import (
 	"github.com/Atharvmm/KRU/pkg/apperror"
 	"github.com/Atharvmm/KRU/pkg/database/mysql"
 	"github.com/Atharvmm/KRU/pkg/eventbus"
+	"github.com/Atharvmm/KRU/pkg/moderation"
 )
 
 type Usecase struct {
@@ -48,6 +49,9 @@ func (u *Usecase) Get(ctx context.Context, viewerID, id uint64) (*View, error) {
 }
 
 func (u *Usecase) Create(ctx context.Context, creatorID uint64, req CreateRequest) (*View, error) {
+	if err := moderation.Check(req.Name, req.Description, req.Organizer, req.Location); err != nil {
+		return nil, err
+	}
 	if req.EndsAt.Before(req.StartsAt) {
 		return nil, apperror.Validation("ends_at must be after starts_at")
 	}
@@ -82,7 +86,11 @@ func (u *Usecase) Join(ctx context.Context, userID, hackathonID uint64, req Join
 	if req.LookingForTeam != nil {
 		looking = *req.LookingForTeam
 	}
-	if err := u.repo.Join(ctx, hackathonID, userID, looking, strings.TrimSpace(req.Note)); err != nil {
+	note := strings.TrimSpace(req.Note)
+	if err := moderation.Check(note); err != nil {
+		return nil, err
+	}
+	if err := u.repo.Join(ctx, hackathonID, userID, looking, note); err != nil {
 		return nil, apperror.Internal(err)
 	}
 	u.bus.Publish(ctx, eventbus.TopicHackathonJoined, map[string]any{"user_id": userID, "hackathon_id": hackathonID})

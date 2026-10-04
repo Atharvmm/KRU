@@ -12,6 +12,7 @@ import (
 	"github.com/Atharvmm/KRU/pkg/cache"
 	"github.com/Atharvmm/KRU/pkg/database/mysql"
 	"github.com/Atharvmm/KRU/pkg/eventbus"
+	"github.com/Atharvmm/KRU/pkg/moderation"
 )
 
 type Usecase struct {
@@ -30,6 +31,9 @@ func NewUsecase(repo *Repository, c *cache.Cache, profiles *profile.Usecase, sco
 // ---------------------------------------------------------------- swipe
 
 func (u *Usecase) Swipe(ctx context.Context, userID uint64, req SwipeRequest) (*SwipeResult, error) {
+	if err := moderation.Check(req.Note); err != nil {
+		return nil, err
+	}
 	if req.TargetID == userID {
 		return nil, apperror.Validation("you cannot swipe on yourself")
 	}

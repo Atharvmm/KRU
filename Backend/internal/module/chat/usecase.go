@@ -8,6 +8,7 @@ import (
 	"github.com/Atharvmm/KRU/pkg/apperror"
 	"github.com/Atharvmm/KRU/pkg/database/mysql"
 	"github.com/Atharvmm/KRU/pkg/eventbus"
+	"github.com/Atharvmm/KRU/pkg/moderation"
 )
 
 type Usecase struct {
@@ -74,6 +75,9 @@ func (u *Usecase) Send(ctx context.Context, userID, convID uint64, req SendReque
 	if body == "" {
 		return nil, apperror.Validation("message body is empty")
 	}
+	if err := moderation.Check(body); err != nil {
+		return nil, err
+	}
 	typ := req.Type
 	if typ == "" {
 		typ = "text"
@@ -128,11 +132,15 @@ func (u *Usecase) Typing(ctx context.Context, userID, convID uint64) {
 // ---------------------------------------------------------------- groups
 
 func (u *Usecase) CreateGroup(ctx context.Context, ownerID uint64, req CreateGroupRequest) (*ConversationView, error) {
-	convID, err := u.repo.CreateGroup(ctx, ownerID, strings.TrimSpace(req.Title), req.MemberIDs)
+	title := strings.TrimSpace(req.Title)
+	if err := moderation.Check(title); err != nil {
+		return nil, err
+	}
+	convID, err := u.repo.CreateGroup(ctx, ownerID, title, req.MemberIDs)
 	if err != nil {
 		return nil, apperror.Internal(err)
 	}
-	u.notifyInvites(ctx, convID, ownerID, req.Title, req.MemberIDs)
+	u.notifyInvites(ctx, convID, ownerID, title, req.MemberIDs)
 	return u.Get(ctx, ownerID, convID)
 }
 

@@ -2,6 +2,7 @@ import { createContext, useContext, useEffect, useMemo, useRef, type ReactNode }
 import { useQueryClient } from "@tanstack/react-query";
 import { getAccess } from "@/lib/api";
 import { wsUrl } from "@/lib/config";
+import { useToast } from "@/hooks/useToast";
 import type { ChatMessage, WsEvent } from "@/types/api";
 
 type Sock = {
@@ -18,6 +19,7 @@ const Ctx = createContext<Sock>({
 
 export function ChatSocketProvider({ enabled, children }: { enabled: boolean; children: ReactNode }) {
   const qc = useQueryClient();
+  const toast = useToast();
   const wsRef = useRef<WebSocket | null>(null);
 
   useEffect(() => {
@@ -50,6 +52,9 @@ export function ChatSocketProvider({ enabled, children }: { enabled: boolean; ch
               return [...old, e.message!];
             });
           }
+          if (e.type === "error" && e.error) {
+            toast(e.error, "err");
+          }
           if (e.type === "notification") {
             qc.invalidateQueries({ queryKey: ["notifications"] });
             qc.invalidateQueries({ queryKey: ["matches"] });
@@ -74,7 +79,7 @@ export function ChatSocketProvider({ enabled, children }: { enabled: boolean; ch
       if (ping) window.clearInterval(ping);
       wsRef.current?.close();
     };
-  }, [enabled, qc]);
+  }, [enabled, qc, toast]);
 
   const api = useMemo<Sock>(
     () => ({

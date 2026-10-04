@@ -6,6 +6,7 @@ import (
 	"github.com/Atharvmm/KRU/pkg/apperror"
 	"github.com/Atharvmm/KRU/pkg/database/mysql"
 	"github.com/Atharvmm/KRU/pkg/eventbus"
+	"github.com/Atharvmm/KRU/pkg/moderation"
 )
 
 type Usecase struct {
@@ -18,6 +19,9 @@ func NewUsecase(repo *Repository, bus eventbus.Bus) *Usecase { return &Usecase{r
 // ---------------------------------------------------------------- teams
 
 func (u *Usecase) CreateTeam(ctx context.Context, creatorID uint64, req CreateTeamRequest) (*TeamView, error) {
+	if err := moderation.Check(req.Name, req.Description); err != nil {
+		return nil, err
+	}
 	teamID, convID, err := u.repo.CreateTeam(ctx, creatorID, req)
 	if err != nil {
 		return nil, apperror.Internal(err)
@@ -135,6 +139,9 @@ func (u *Usecase) GetWorkspace(ctx context.Context, userID, workspaceID uint64) 
 }
 
 func (u *Usecase) CreateBoard(ctx context.Context, userID, workspaceID uint64, req CreateBoardRequest) (*WorkspaceView, error) {
+	if err := moderation.Check(req.Name); err != nil {
+		return nil, err
+	}
 	w, err := u.repo.GetWorkspace(ctx, workspaceID)
 	if err != nil {
 		if mysql.IsNoRows(err) {
@@ -152,6 +159,9 @@ func (u *Usecase) CreateBoard(ctx context.Context, userID, workspaceID uint64, r
 }
 
 func (u *Usecase) CreateColumn(ctx context.Context, userID, boardID uint64, req CreateColumnRequest) (*WorkspaceView, error) {
+	if err := moderation.Check(req.Name); err != nil {
+		return nil, err
+	}
 	teamID, wsID, err := u.repo.TeamIDForBoard(ctx, boardID)
 	if err != nil {
 		return nil, notFoundOrInternal(err, "board not found")
@@ -180,6 +190,9 @@ func (u *Usecase) DeleteColumn(ctx context.Context, userID, columnID uint64) err
 }
 
 func (u *Usecase) CreateCard(ctx context.Context, userID, columnID uint64, req CreateCardRequest) (*Card, error) {
+	if err := moderation.Check(req.Title, req.Description); err != nil {
+		return nil, err
+	}
 	teamID, boardID, err := u.repo.TeamIDForColumn(ctx, columnID)
 	if err != nil {
 		return nil, notFoundOrInternal(err, "column not found")
@@ -204,6 +217,9 @@ func (u *Usecase) CreateCard(ctx context.Context, userID, columnID uint64, req C
 }
 
 func (u *Usecase) UpdateCard(ctx context.Context, userID, cardID uint64, req UpdateCardRequest) (*Card, error) {
+	if err := moderation.CheckOptional(req.Title, req.Description); err != nil {
+		return nil, err
+	}
 	teamID, err := u.repo.TeamIDForCard(ctx, cardID)
 	if err != nil {
 		return nil, notFoundOrInternal(err, "card not found")

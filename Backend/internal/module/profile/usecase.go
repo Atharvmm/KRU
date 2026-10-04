@@ -7,6 +7,7 @@ import (
 	"github.com/Atharvmm/KRU/pkg/apperror"
 	"github.com/Atharvmm/KRU/pkg/database/mysql"
 	"github.com/Atharvmm/KRU/pkg/eventbus"
+	"github.com/Atharvmm/KRU/pkg/moderation"
 	"github.com/Atharvmm/KRU/pkg/storage"
 )
 
@@ -71,6 +72,9 @@ func (u *Usecase) Cards(ctx context.Context, userIDs []uint64) (map[uint64]Card,
 }
 
 func (u *Usecase) Update(ctx context.Context, userID uint64, req UpdateRequest) (*Me, error) {
+	if err := moderation.CheckOptional(req.FullName, req.Headline, req.Bio, req.LocationCity, req.LocationCountry); err != nil {
+		return nil, err
+	}
 	if err := u.repo.Update(ctx, userID, req); err != nil {
 		return nil, apperror.Internal(err)
 	}

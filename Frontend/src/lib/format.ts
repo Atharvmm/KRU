@@ -1,3 +1,6 @@
+/** Card bio length. Long enough for a short paragraph, short enough to stay on the card. */
+export const BIO_MAX = 400;
+
 export function relativeTime(iso?: string | null) {
   if (!iso) return "";
   const then = new Date(iso).getTime();

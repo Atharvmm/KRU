@@ -5,6 +5,7 @@ import { Button } from "@/components/ui/Button";
 import { Card, Chip, Empty, Spinner } from "@/components/ui/Card";
 import { Avatar } from "@/components/ui/Avatar";
 import { Field, Input, Textarea } from "@/components/ui/Field";
+import { OptionSelect } from "@/components/ui/OptionSelect";
 import { Modal } from "@/components/ui/Modal";
 import { useConfirm } from "@/components/ui/ConfirmDialog";
 import { hackathonApi, matchApi, projectApi, teamApi, workspaceApi } from "@/lib/endpoints";
@@ -127,32 +128,20 @@ function CreateTeam({ open, onClose }: { open: boolean; onClose: () => void }) {
           <Textarea value={description} onChange={(e) => setDescription(e.target.value)} />
         </Field>
         <Field label="Link a project (optional)">
-          <select
-            className="h-11 w-full rounded-2xl border border-input bg-surface px-3.5"
-            value={projectId}
-            onChange={(e) => setProjectId(e.target.value ? Number(e.target.value) : "")}
-          >
-            <option value="">None</option>
-            {(projects.data ?? []).map((p) => (
-              <option key={p.id} value={p.id}>
-                {p.title}
-              </option>
-            ))}
-          </select>
+          <OptionSelect
+            aria-label="Link a project"
+            value={projectId === "" ? "" : String(projectId)}
+            onChange={(next) => setProjectId(next ? Number(next) : "")}
+            options={[{ value: "", label: "None" }, ...(projects.data ?? []).map((p) => ({ value: String(p.id), label: p.title }))]}
+          />
         </Field>
         <Field label="Link a hackathon (optional)">
-          <select
-            className="h-11 w-full rounded-2xl border border-input bg-surface px-3.5"
-            value={hackathonId}
-            onChange={(e) => setHackathonId(e.target.value ? Number(e.target.value) : "")}
-          >
-            <option value="">None</option>
-            {(hacks.data ?? []).map((p) => (
-              <option key={p.id} value={p.id}>
-                {p.name}
-              </option>
-            ))}
-          </select>
+          <OptionSelect
+            aria-label="Link a hackathon"
+            value={hackathonId === "" ? "" : String(hackathonId)}
+            onChange={(next) => setHackathonId(next ? Number(next) : "")}
+            options={[{ value: "", label: "None" }, ...(hacks.data ?? []).map((p) => ({ value: String(p.id), label: p.name }))]}
+          />
         </Field>
         <div className="text-[12px] font-semibold">Invite matches</div>
         <div className="max-h-36 overflow-y-auto">

@@ -1,10 +1,32 @@
-import type { InputHTMLAttributes, TextareaHTMLAttributes, SelectHTMLAttributes, ReactNode } from "react";
+import type { InputHTMLAttributes, TextareaHTMLAttributes, ReactNode } from "react";
 import { cn } from "@/lib/cn";
 
-export function Field({ label, hint, children }: { label: string; hint?: string; children: ReactNode }) {
+export function RequiredMark() {
+  return (
+    <span className="text-primary">
+      <span aria-hidden="true"> *</span>
+      <span className="sr-only"> required</span>
+    </span>
+  );
+}
+
+export function Field({
+  label,
+  hint,
+  required,
+  children,
+}: {
+  label: string;
+  hint?: string;
+  required?: boolean;
+  children: ReactNode;
+}) {
   return (
     <label className="flex flex-col gap-1.5">
-      <span className="text-[12px] font-semibold tracking-[0.02em] text-ink">{label}</span>
+      <span className="text-[12px] font-semibold tracking-[0.02em] text-ink">
+        {label}
+        {required ? <RequiredMark /> : null}
+      </span>
       {children}
       {hint ? <span className="text-[12px] text-muted">{hint}</span> : null}
     </label>
@@ -20,12 +42,4 @@ export function Input({ className, ...rest }: InputHTMLAttributes<HTMLInputEleme
 
 export function Textarea({ className, ...rest }: TextareaHTMLAttributes<HTMLTextAreaElement>) {
   return <textarea className={cn(box, "min-h-[120px] py-2.5", className)} {...rest} />;
-}
-
-export function Select({ className, children, ...rest }: SelectHTMLAttributes<HTMLSelectElement>) {
-  return (
-    <select className={cn(box, "h-11", className)} {...rest}>
-      {children}
-    </select>
-  );
 }

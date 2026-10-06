@@ -1,11 +1,13 @@
 import { Flag, Github, Globe, Linkedin, MapPin } from "lucide-react";
 import { useState } from "react";
 import { Link } from "react-router-dom";
+import { ResumeLink } from "@/components/ResumeLink";
 import { Avatar } from "@/components/ui/Avatar";
 import { Chip } from "@/components/ui/Card";
 import { ReportDialog } from "@/components/ReportDialog";
 import { useAuth } from "@/hooks/useAuth";
-import { mediaUrl, PROFILE_MEDIA_ENABLED } from "@/lib/config";
+import { PROFILE_MEDIA_ENABLED } from "@/lib/config";
+import { cardHasResume } from "@/lib/media";
 import { cn } from "@/lib/cn";
 import { availabilityLabel, experienceLabel, intentLabel, summarizeCommitments } from "@/lib/format";
 import type { ProfileCard, ScoreBreakdown } from "@/types/api";
@@ -83,9 +85,11 @@ export function BuilderCard({
   const [report, setReport] = useState(false);
   const { user } = useAuth();
   const loc = [card.location_city, card.location_country].filter(Boolean).join(", ");
+  const availabilityText = availabilityLabel(card.availability);
+  const intentText = intentLabel(card.project_intent);
   const isOwn = user?.id === card.user_id;
   const hasLinks = Boolean(
-    (PROFILE_MEDIA_ENABLED && card.resume_url) || card.github_url || card.linkedin_url || card.portfolio_url,
+    (PROFILE_MEDIA_ENABLED && cardHasResume(card)) || card.github_url || card.linkedin_url || card.portfolio_url,
   );
   const commitments = summarizeCommitments(card.commitments);
   const nameClass = cn(
@@ -94,7 +98,7 @@ export function BuilderCard({
   );
 
   return (
-    <div className={compact ? "space-y-4" : "space-y-6"}>
+    <div className={cn("min-w-0", compact ? "space-y-4" : "space-y-6")}>
       <div
         className={cn(
           "flex flex-col gap-4",
@@ -121,22 +125,22 @@ export function BuilderCard({
                   PRO
                 </span>
               ) : null}
-              {!compact ? <Chip>{experienceLabel(card.experience_level)}</Chip> : null}
+              {!compact && card.experience_level ? <Chip>{experienceLabel(card.experience_level)}</Chip> : null}
             </div>
             {card.headline ? <p className="mt-1 text-[14px] leading-snug text-muted">{card.headline}</p> : null}
             {compact ? (
               <div className="mt-2.5 flex flex-wrap gap-1.5">
-                <Chip>{experienceLabel(card.experience_level)}</Chip>
+                {card.experience_level ? <Chip>{experienceLabel(card.experience_level)}</Chip> : null}
                 {loc ? (
                   <Chip>
                     <MapPin size={12} /> {loc}
                     {card.is_remote_ok ? " · remote ok" : ""}
                   </Chip>
                 ) : null}
-                <Chip tone="sage">{availabilityLabel(card.availability)}</Chip>
-                {intentLabel(card.project_intent) ? <Chip>{intentLabel(card.project_intent)}</Chip> : null}
+                {availabilityText ? <Chip tone="sage">{availabilityText}</Chip> : null}
+                {intentText ? <Chip>{intentText}</Chip> : null}
               </div>
-            ) : (
+            ) : loc || availabilityText || intentText ? (
               <div className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1 text-[13px] text-muted">
                 {loc ? (
                   <span className="inline-flex items-center gap-1">
@@ -144,17 +148,17 @@ export function BuilderCard({
                     {card.is_remote_ok ? " · remote ok" : ""}
                   </span>
                 ) : null}
-                <span className="text-sage-deep">{availabilityLabel(card.availability)}</span>
-                <span>{intentLabel(card.project_intent)}</span>
+                {availabilityText ? <span className="text-sage-deep">{availabilityText}</span> : null}
+                {intentText ? <span>{intentText}</span> : null}
               </div>
-            )}
+            ) : null}
           </div>
         </div>
         <ScoreBar score={score} breakdown={breakdown} compact={compact} />
       </div>
 
       {card.bio ? (
-        <blockquote className="hand-note rounded-r-xl border-l-2 border-primary-deep bg-amber-soft/60 py-2 pl-4 pr-3 text-[15px] leading-relaxed text-ink">
+        <blockquote className="hand-note min-w-0 max-w-full overflow-hidden rounded-r-xl border-l-2 border-primary-deep bg-amber-soft/60 py-2 pl-4 pr-3 text-[15px] leading-relaxed break-words text-ink [overflow-wrap:anywhere]">
           {card.bio}
         </blockquote>
       ) : null}
@@ -210,15 +214,14 @@ export function BuilderCard({
 
       {hasLinks || !isOwn ? (
         <div className="flex flex-wrap items-center gap-2">
-          {PROFILE_MEDIA_ENABLED && card.resume_url ? (
-            <a
-              href={mediaUrl(card.resume_url)}
-              target="_blank"
-              rel="noreferrer"
-              className="inline-flex h-9 items-center rounded-full border border-line/80 bg-surface px-3 text-[12px] font-medium hover:bg-inset"
+          {PROFILE_MEDIA_ENABLED && cardHasResume(card) ? (
+            <ResumeLink
+              userId={card.user_id}
+              legacyUrl={card.resume_url}
+              className="inline-flex h-9 items-center rounded-full border border-line/80 bg-surface px-3 text-[12px] font-medium hover:bg-inset disabled:opacity-60"
             >
               View resume
-            </a>
+            </ResumeLink>
           ) : null}
           {card.github_url ? (
             <a href={card.github_url} target="_blank" rel="noreferrer" className="rounded-full border border-line/80 p-2 text-muted hover:bg-inset hover:text-ink">

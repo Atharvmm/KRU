@@ -112,8 +112,43 @@ type DiscoveryConfig struct {
 }
 
 type StorageConfig struct {
-	UploadDir   string
-	MaxUploadMB int64
+	UploadDir         string
+	MaxUploadMB       int64
+	R2Endpoint        string
+	R2AccessKeyID     string
+	R2SecretAccessKey string
+	R2PublicBucket    string
+	R2PublicBaseURL   string
+	R2PrivateBucket   string
+}
+
+// UseR2 reports whether every R2 setting is present.
+func (s StorageConfig) UseR2() bool {
+	set, total := s.r2FieldCount()
+	return set == total
+}
+
+// R2Incomplete is true when some but not all R2 settings are present.
+func (s StorageConfig) R2Incomplete() bool {
+	set, total := s.r2FieldCount()
+	return set > 0 && set < total
+}
+
+func (s StorageConfig) r2FieldCount() (set, total int) {
+	vals := []string{
+		s.R2Endpoint,
+		s.R2AccessKeyID,
+		s.R2SecretAccessKey,
+		s.R2PublicBucket,
+		s.R2PublicBaseURL,
+		s.R2PrivateBucket,
+	}
+	for _, v := range vals {
+		if strings.TrimSpace(v) != "" {
+			set++
+		}
+	}
+	return set, len(vals)
 }
 
 type NotificationConfig struct {
@@ -166,10 +201,7 @@ func Load() (*Config, error) {
 			CandidateLimit: getInt("DECK_CANDIDATE_LIMIT", 200),
 			PageSize:       getInt("DECK_PAGE_SIZE", 20),
 		},
-		Storage: StorageConfig{
-			UploadDir:   getStr("UPLOAD_DIR", "./uploads"),
-			MaxUploadMB: int64(getInt("MAX_UPLOAD_MB", 5)),
-		},
+		Storage: loadStorageConfig(),
 		Notification: NotificationConfig{
 			Channel:      getStr("NOTIFY_CHANNEL", "console"),
 			SMTPHost:     getStr("SMTP_HOST", ""),
@@ -198,7 +230,31 @@ func (c *Config) validate() error {
 	if c.DB.Name == "" {
 		return fmt.Errorf("DB_NAME is required")
 	}
+	if c.Storage.R2Incomplete() {
+		return fmt.Errorf("R2 storage is partially configured; set R2_ACCOUNT_ID (or R2_ENDPOINT), R2_ACCESS_KEY_ID, R2_SECRET_ACCESS_KEY, R2_PUBLIC_BUCKET, R2_PUBLIC_BASE_URL, and R2_PRIVATE_BUCKET")
+	}
+	if c.Storage.UseR2() && !c.App.IsDev() && !strings.HasPrefix(c.Storage.R2PublicBaseURL, "https://") {
+		return fmt.Errorf("R2_PUBLIC_BASE_URL must be https in production")
+	}
 	return nil
+}
+
+func loadStorageConfig() StorageConfig {
+	account := getStr("R2_ACCOUNT_ID", "")
+	endpoint := getStr("R2_ENDPOINT", "")
+	if endpoint == "" && account != "" {
+		endpoint = "https://" + account + ".r2.cloudflarestorage.com"
+	}
+	return StorageConfig{
+		UploadDir:         getStr("UPLOAD_DIR", "./uploads"),
+		MaxUploadMB:       int64(getInt("MAX_UPLOAD_MB", 5)),
+		R2Endpoint:        strings.TrimRight(endpoint, "/"),
+		R2AccessKeyID:     getStr("R2_ACCESS_KEY_ID", ""),
+		R2SecretAccessKey: getStr("R2_SECRET_ACCESS_KEY", ""),
+		R2PublicBucket:    getStr("R2_PUBLIC_BUCKET", ""),
+		R2PublicBaseURL:   strings.TrimRight(getStr("R2_PUBLIC_BASE_URL", ""), "/"),
+		R2PrivateBucket:   getStr("R2_PRIVATE_BUCKET", ""),
+	}
 }
 
 func getStr(key, def string) string {

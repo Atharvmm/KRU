@@ -1,18 +1,24 @@
-import { useState } from "react";
+import { useState, type DragEvent, type ReactNode } from "react";
 import { Link, useParams } from "react-router-dom";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
-import { FileText } from "lucide-react";
+import { FileText, ImagePlus, Upload } from "lucide-react";
 import { BuilderCard } from "@/components/BuilderCard";
 import { Avatar } from "@/components/ui/Avatar";
 import { Button } from "@/components/ui/Button";
 import { Card, Empty, Spinner } from "@/components/ui/Card";
-import { Field, Input, Select, Textarea } from "@/components/ui/Field";
+import { Field, Input, Textarea } from "@/components/ui/Field";
+import { LocationFields } from "@/components/ui/LocationFields";
+import { OptionSelect } from "@/components/ui/OptionSelect";
 import { useConfirm } from "@/components/ui/ConfirmDialog";
+import { ResumeLink } from "@/components/ResumeLink";
 import { catalogApi, profileApi, safetyApi } from "@/lib/endpoints";
-import { mediaUrl, PROFILE_MEDIA_ENABLED } from "@/lib/config";
+import { PROFILE_MEDIA_ENABLED } from "@/lib/config";
+import { cardHasResume } from "@/lib/media";
 import { useAuth } from "@/hooks/useAuth";
 import { useToast } from "@/hooks/useToast";
 import { ApiError } from "@/lib/api";
+import { cn } from "@/lib/cn";
+import { BIO_MAX } from "@/lib/format";
 import type { ProfileUpdate } from "@/types/api";
 
 export function ProfilePage() {
@@ -43,6 +49,7 @@ export function ProfilePage() {
   const [roleIds, setRoleIds] = useState<number[]>(profile?.roles?.map((r) => r.id) ?? []);
   const [interestIds, setInterestIds] = useState<number[]>(profile?.interests?.map((i) => i.id) ?? []);
   const [busy, setBusy] = useState(false);
+  const [uploading, setUploading] = useState<"photo" | "resume" | null>(null);
   const [editing, setEditing] = useState(false);
 
   if (!profile) return <Spinner />;
@@ -123,7 +130,8 @@ export function ProfilePage() {
   }
 
   async function onUpload(kind: "photo" | "resume", file?: File) {
-    if (!file) return;
+    if (!file || uploading) return;
+    setUploading(kind);
     try {
       if (kind === "photo") await profileApi.uploadPhoto(file);
       else await profileApi.uploadResume(file);
@@ -131,6 +139,8 @@ export function ProfilePage() {
       toast(kind === "photo" ? "Photo updated" : "Resume uploaded", "ok");
     } catch (e) {
       toast(e instanceof ApiError ? e.message : kind === "photo" ? "Could not upload photo" : "Could not upload resume", "err");
+    } finally {
+      setUploading(null);
     }
   }
 
@@ -157,47 +167,63 @@ export function ProfilePage() {
           <Field label="Headline">
             <Input value={headline} onChange={(e) => setHeadline(e.target.value)} />
           </Field>
-          <Field label="Bio">
-            <Textarea value={bio} onChange={(e) => setBio(e.target.value)} />
+          <Field label="Bio" hint={`${bio.length}/${BIO_MAX}`}>
+            <Textarea value={bio} maxLength={BIO_MAX} onChange={(e) => setBio(e.target.value.slice(0, BIO_MAX))} />
           </Field>
-          <div className="grid gap-3 sm:grid-cols-2">
-            <Field label="City">
-              <Input value={city} onChange={(e) => setCity(e.target.value)} />
-            </Field>
-            <Field label="Country">
-              <Input value={country} onChange={(e) => setCountry(e.target.value)} />
-            </Field>
-          </div>
+          <LocationFields className="gap-3" country={country} city={city} onCountry={setCountry} onCity={setCity} />
           <div className="grid gap-3 sm:grid-cols-3">
             <Field label="Experience">
-              <Select value={experience} onChange={(e) => setExperience(e.target.value)}>
-                <option value="beginner">Beginner</option>
-                <option value="intermediate">Intermediate</option>
-                <option value="advanced">Advanced</option>
-                <option value="expert">Expert</option>
-              </Select>
+              <OptionSelect
+                aria-label="Experience"
+                value={experience}
+                onChange={setExperience}
+                options={[
+                  { value: "beginner", label: "Beginner" },
+                  { value: "intermediate", label: "Intermediate" },
+                  { value: "advanced", label: "Advanced" },
+                  { value: "expert", label: "Expert" },
+                ]}
+              />
             </Field>
             <Field label="Looking for">
-              <Select value={looking} onChange={(e) => setLooking(e.target.value)}>
-                <option value="project">Projects</option>
-                <option value="hackathon">Hackathons</option>
-                <option value="both">Both</option>
-              </Select>
+              <OptionSelect
+                aria-label="Looking for"
+                value={looking}
+                onChange={setLooking}
+                options={[
+                  { value: "project", label: "Projects" },
+                  { value: "hackathon", label: "Hackathons" },
+                  { value: "both", label: "Both" },
+                ]}
+              />
             </Field>
             <Field label="Intent">
-              <Select value={intent} onChange={(e) => setIntent(e.target.value)}>
-                <option value="want_project">Want a project</option>
-                <option value="have_project">Have a project</option>
-                <option value="both">Both</option>
-              </Select>
+              <OptionSelect
+                aria-label="Intent"
+                value={intent}
+                onChange={setIntent}
+                options={[
+                  { value: "want_project", label: "Want a project" },
+                  { value: "have_project", label: "Have a project" },
+                  { value: "both", label: "Both" },
+                ]}
+              />
             </Field>
           </div>
-          <Field label="Availability">
-            <Select value={availability} onChange={(e) => setAvailability(e.target.value)}>
-              <option value="available">Open to teaming up</option>
-              <option value="busy">Busy</option>
-              <option value="unavailable">Unavailable</option>
-            </Select>
+          <Field
+            label="Availability"
+            hint="Busy stays in discovery and ranks a little lower. Unavailable is left out of the deck."
+          >
+            <OptionSelect
+              aria-label="Availability"
+              value={availability}
+              onChange={setAvailability}
+              options={[
+                { value: "available", label: "Open to teaming up" },
+                { value: "busy", label: "Busy — still shown, ranked lower" },
+                { value: "unavailable", label: "Unavailable — hidden from discovery" },
+              ]}
+            />
           </Field>
           <Field label="GitHub">
             <Input value={github} onChange={(e) => setGithub(e.target.value)} />
@@ -212,77 +238,53 @@ export function ProfilePage() {
           <Pills label="Skills" items={skills.data ?? []} selected={skillIds} onChange={setSkillIds} />
           <Pills label="Interests" items={interests.data ?? []} selected={interestIds} onChange={setInterestIds} />
           <div className="grid gap-4 sm:grid-cols-2">
-            <Field
+            <MediaDrop
               label="Photo"
               hint={
                 PROFILE_MEDIA_ENABLED
-                  ? profile.avatar_url
-                    ? "Current photo below — choose a file to replace it."
-                    : "JPG, PNG, or WebP."
+                  ? "JPG, PNG, or WebP. This is the picture on your card."
                   : "Photo upload is paused until storage is ready. Your initials show for now."
               }
-            >
-              <div className="flex items-center gap-3">
-                <Avatar src={profile.avatar_url} name={profile.full_name} size="lg" />
-                {PROFILE_MEDIA_ENABLED ? (
-                  <div className="min-w-0 flex-1 space-y-1.5">
-                    <input
-                      type="file"
-                      accept="image/jpeg,image/png,image/webp"
-                      onChange={(e) => {
-                        void onUpload("photo", e.target.files?.[0]);
-                        e.target.value = "";
-                      }}
-                    />
-                    {profile.avatar_url ? (
-                      <p className="truncate text-[12px] text-muted">Uploaded</p>
-                    ) : (
-                      <p className="text-[12px] text-muted">No photo yet</p>
-                    )}
+              accept="image/jpeg,image/png,image/webp"
+              cta={profile.avatar_url ? "Replace photo" : "Upload photo"}
+              title={uploading === "photo" ? "Uploading photo…" : profile.avatar_url ? "Photo added" : "Add a profile photo"}
+              body={profile.avatar_url ? "Click or drop a new image to replace it" : "Click or drop an image here"}
+              icon={<ImagePlus size={18} />}
+              preview={<Avatar src={profile.avatar_url} name={profile.full_name} size="lg" />}
+              uploading={uploading === "photo"}
+              disabled={!PROFILE_MEDIA_ENABLED || uploading !== null}
+              onFile={(file) => void onUpload("photo", file)}
+            />
+            <MediaDrop
+              label="Resume"
+              hint={PROFILE_MEDIA_ENABLED ? "PDF only. People can open it from your card." : "Resume upload is paused until storage is ready."}
+              accept="application/pdf"
+              cta={cardHasResume(profile) ? "Replace PDF" : "Upload PDF"}
+              title={uploading === "resume" ? "Uploading resume…" : cardHasResume(profile) ? "Resume added" : "Add your resume"}
+              body={cardHasResume(profile) ? "Click or drop a new PDF to replace it" : "Click or drop a PDF here"}
+              icon={<FileText size={18} />}
+              preview={
+                cardHasResume(profile) ? (
+                  <div className="flex h-14 w-14 items-center justify-center rounded-2xl bg-primary-soft text-primary-deep">
+                    <FileText size={22} />
                   </div>
-                ) : (
-                  <p className="text-[12px] text-muted">Initials from {profile.full_name}</p>
-                )}
-              </div>
-            </Field>
-            <Field
-              label="Resume PDF"
-              hint={
-                PROFILE_MEDIA_ENABLED
-                  ? profile.resume_url
-                    ? "Current resume linked below — choose a file to replace it."
-                    : "PDF only."
-                  : "Resume upload is paused until storage is ready."
+                ) : null
               }
-            >
-              {PROFILE_MEDIA_ENABLED ? (
-                <div className="space-y-2">
-                  {profile.resume_url ? (
-                    <a
-                      href={mediaUrl(profile.resume_url)}
-                      target="_blank"
-                      rel="noreferrer"
-                      className="inline-flex items-center gap-1.5 rounded-full border border-line/80 bg-surface px-3 py-2 text-[12px] font-medium hover:bg-inset"
-                    >
-                      <FileText size={14} />
-                      View current resume
-                    </a>
-                  ) : (
-                    <p className="text-[12px] text-muted">No resume yet</p>
-                  )}
-                  <input
-                    type="file"
-                    accept="application/pdf"
-                    onChange={(e) => {
-                      void onUpload("resume", e.target.files?.[0]);
-                      e.target.value = "";
-                    }}
-                  />
-                </div>
-              ) : (
-                <p className="text-[12px] text-muted">You can add a resume later.</p>
-              )}
-            </Field>
+              extra={
+                cardHasResume(profile) ? (
+                  <ResumeLink
+                    userId={profile.user_id}
+                    legacyUrl={profile.resume_url}
+                    className="text-[12px] font-semibold text-primary-deep hover:underline disabled:opacity-60"
+                  >
+                    View current resume
+                  </ResumeLink>
+                ) : null
+              }
+              uploading={uploading === "resume"}
+              disabled={!PROFILE_MEDIA_ENABLED || uploading !== null}
+              onFile={(file) => void onUpload("resume", file)}
+            />
           </div>
           <div className="flex flex-wrap gap-2">
             <Button onClick={save} disabled={busy || !dirty}>
@@ -451,6 +453,105 @@ export function PublicProfilePage() {
         ) : null}
       </Card>
       {dialog}
+    </div>
+  );
+}
+
+function MediaDrop({
+  label,
+  hint,
+  accept,
+  cta,
+  title,
+  body,
+  icon,
+  preview,
+  extra,
+  uploading,
+  disabled,
+  onFile,
+}: {
+  label: string;
+  hint: string;
+  accept: string;
+  cta: string;
+  title: string;
+  body: string;
+  icon: ReactNode;
+  preview?: ReactNode;
+  extra?: ReactNode;
+  uploading: boolean;
+  disabled: boolean;
+  onFile: (file: File) => void;
+}) {
+  const [over, setOver] = useState(false);
+
+  function isFileDrag(e: DragEvent) {
+    return Array.from(e.dataTransfer.types).includes("Files");
+  }
+
+  return (
+    <div>
+      <div className="mb-1.5 text-[12px] font-semibold tracking-[0.02em] text-ink">{label}</div>
+      <label
+        onDragEnter={(e) => {
+          if (disabled || !isFileDrag(e)) return;
+          e.preventDefault();
+          setOver(true);
+        }}
+        onDragOver={(e) => {
+          if (disabled || !isFileDrag(e)) return;
+          e.preventDefault();
+          e.dataTransfer.dropEffect = "copy";
+          setOver(true);
+        }}
+        onDragLeave={(e) => {
+          if (!e.currentTarget.contains(e.relatedTarget as Node)) setOver(false);
+        }}
+        onDrop={(e) => {
+          e.preventDefault();
+          setOver(false);
+          if (disabled) return;
+          const file = e.dataTransfer.files?.[0];
+          if (file) onFile(file);
+        }}
+        className={cn(
+          "flex cursor-pointer flex-col gap-3 rounded-[1.25rem] border-2 border-dashed px-4 py-4",
+          disabled && "cursor-not-allowed opacity-60",
+          over
+            ? "border-primary bg-primary-soft/70 ring-[4px] ring-ring/15"
+            : "border-line-strong bg-inset/40 hover:border-primary hover:bg-primary-soft/40",
+        )}
+      >
+        <input
+          type="file"
+          accept={accept}
+          disabled={disabled}
+          className="sr-only"
+          onChange={(e) => {
+            const file = e.target.files?.[0];
+            e.target.value = "";
+            if (file) onFile(file);
+          }}
+        />
+        <div className="flex items-center gap-3">
+          {preview ?? (
+            <div className="flex h-14 w-14 shrink-0 items-center justify-center rounded-2xl bg-surface text-primary-deep shadow-[var(--shadow-card)]">
+              {icon}
+            </div>
+          )}
+          <div className="min-w-0 text-left">
+            <p className="text-[14px] font-semibold">{title}</p>
+            <p className="mt-0.5 text-[12px] text-muted">{body}</p>
+          </div>
+        </div>
+        <span className="inline-flex h-9 w-fit items-center gap-1.5 rounded-full border border-line/90 bg-surface px-3.5 text-[13px] font-semibold text-ink shadow-[var(--shadow-card)]">
+          <Upload size={14} />
+          {uploading ? "Uploading…" : cta}
+        </span>
+      </label>
+      {extra ? <div className="mt-2">{extra}</div> : null}
+      <p className="mt-1.5 text-[12px] text-muted">{hint}</p>
     </div>
   );
 }

@@ -3,7 +3,8 @@ import { Link, useNavigate, useParams } from "react-router-dom";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Button } from "@/components/ui/Button";
 import { Card, Chip, Empty, Spinner } from "@/components/ui/Card";
-import { Field, Input, Select, Textarea } from "@/components/ui/Field";
+import { Field, Input, Textarea } from "@/components/ui/Field";
+import { OptionSelect } from "@/components/ui/OptionSelect";
 import { Modal } from "@/components/ui/Modal";
 import { useConfirm } from "@/components/ui/ConfirmDialog";
 import { catalogApi, projectApi } from "@/lib/endpoints";
@@ -128,19 +129,29 @@ function CreateProject({ open, onClose }: { open: boolean; onClose: () => void }
         </Field>
         <div className="grid gap-3 sm:grid-cols-2">
           <Field label="Stage">
-            <Select value={stage} onChange={(e) => setStage(e.target.value)}>
-              <option value="idea">Idea</option>
-              <option value="prototype">Prototype</option>
-              <option value="mvp">MVP</option>
-              <option value="launched">Launched</option>
-            </Select>
+            <OptionSelect
+              aria-label="Stage"
+              value={stage}
+              onChange={setStage}
+              options={[
+                { value: "idea", label: "Idea" },
+                { value: "prototype", label: "Prototype" },
+                { value: "mvp", label: "MVP" },
+                { value: "launched", label: "Launched" },
+              ]}
+            />
           </Field>
           <Field label="Commitment">
-            <Select value={commitment} onChange={(e) => setCommitment(e.target.value)}>
-              <option value="casual">Casual</option>
-              <option value="part_time">Part-time</option>
-              <option value="full_time">Full-time</option>
-            </Select>
+            <OptionSelect
+              aria-label="Commitment"
+              value={commitment}
+              onChange={setCommitment}
+              options={[
+                { value: "casual", label: "Casual" },
+                { value: "part_time", label: "Part-time" },
+                { value: "full_time", label: "Full-time" },
+              ]}
+            />
           </Field>
         </div>
         <div className="text-[12px] font-semibold">Roles needed</div>

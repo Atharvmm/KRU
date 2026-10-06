@@ -5,7 +5,8 @@ import { ArrowLeft, ArrowRight, RefreshCw, SlidersHorizontal, Star } from "lucid
 import { BuilderCard } from "@/components/BuilderCard";
 import { Button } from "@/components/ui/Button";
 import { Card, Chip, Empty, Spinner } from "@/components/ui/Card";
-import { Field, Input, Select } from "@/components/ui/Field";
+import { Field, Input } from "@/components/ui/Field";
+import { OptionSelect } from "@/components/ui/OptionSelect";
 import { MenuSelect } from "@/components/ui/MenuSelect";
 import { Modal } from "@/components/ui/Modal";
 import { useConfirm } from "@/components/ui/ConfirmDialog";
@@ -398,26 +399,30 @@ function FilterModal({
     <Modal open={open} onClose={onClose} title="Smart filters" wide>
       <div className="flex flex-col gap-4">
         <Field label="They…">
-          <Select
+          <OptionSelect
+            aria-label="They"
             value={draft.project_intent ?? ""}
-            onChange={(e) => setDraft({ ...draft, project_intent: e.target.value || undefined })}
-          >
-            <option value="">Anyone</option>
-            <option value="want_project">Want a project</option>
-            <option value="have_project">Have a project</option>
-          </Select>
+            onChange={(next) => setDraft({ ...draft, project_intent: next || undefined })}
+            options={[
+              { value: "", label: "Anyone" },
+              { value: "want_project", label: "Want a project" },
+              { value: "have_project", label: "Have a project" },
+            ]}
+          />
         </Field>
         <Field label="Experience">
-          <Select
+          <OptionSelect
+            aria-label="Experience"
             value={draft.experience?.[0] ?? ""}
-            onChange={(e) => setDraft({ ...draft, experience: e.target.value ? [e.target.value] : undefined })}
-          >
-            <option value="">Any</option>
-            <option value="beginner">Beginner</option>
-            <option value="intermediate">Intermediate</option>
-            <option value="advanced">Advanced</option>
-            <option value="expert">Expert</option>
-          </Select>
+            onChange={(next) => setDraft({ ...draft, experience: next ? [next] : undefined })}
+            options={[
+              { value: "", label: "Any" },
+              { value: "beginner", label: "Beginner" },
+              { value: "intermediate", label: "Intermediate" },
+              { value: "advanced", label: "Advanced" },
+              { value: "expert", label: "Expert" },
+            ]}
+          />
         </Field>
         <div className="grid gap-3 sm:grid-cols-2">
           <Field label="City">

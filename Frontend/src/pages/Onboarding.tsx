@@ -2,16 +2,21 @@ import { useMemo, useRef, useState, type DragEvent, type ReactNode } from "react
 import { useNavigate } from "react-router-dom";
 import { useQuery } from "@tanstack/react-query";
 import { Check, FileText, ImagePlus, Search, Upload, X } from "lucide-react";
+import { BuilderCard } from "@/components/BuilderCard";
 import { Avatar } from "@/components/ui/Avatar";
 import { Button } from "@/components/ui/Button";
-import { Field, Input, Select, Textarea } from "@/components/ui/Field";
+import { Card } from "@/components/ui/Card";
+import { Field, Input, RequiredMark, Textarea } from "@/components/ui/Field";
+import { LocationFields } from "@/components/ui/LocationFields";
+import { OptionSelect } from "@/components/ui/OptionSelect";
 import { catalogApi, profileApi } from "@/lib/endpoints";
 import { PROFILE_MEDIA_ENABLED } from "@/lib/config";
 import { useAuth } from "@/hooks/useAuth";
 import { useToast } from "@/hooks/useToast";
 import { ApiError } from "@/lib/api";
 import { cn } from "@/lib/cn";
-import type { CatalogItem, ProfileUpdate } from "@/types/api";
+import { BIO_MAX } from "@/lib/format";
+import type { CatalogItem, ProfileCard, ProfileUpdate } from "@/types/api";
 
 const CATEGORY_LABELS: Record<string, string> = {
   frontend: "Frontend",
@@ -94,7 +99,26 @@ export function OnboardingPage() {
     [headline, bio, city, country, experience, looking, intent, availability, remote, skillIds, roleIds, interestIds],
   );
 
+  function missingOnStep(current: number) {
+    if (current === 0) {
+      if (!headline.trim()) return "Add a headline — the line under your name on your card.";
+      if (bio.trim().length < 20) return "Write a short bio (at least 20 characters) so people know how you work.";
+      if (!country.trim()) return "Choose your country.";
+      if (!city.trim()) return "Choose your city.";
+    }
+    if (current === 1) {
+      if (!roleIds.length) return "Pick at least one role.";
+      if (!skillIds.length) return "Add at least one skill.";
+    }
+    return "";
+  }
+
   async function save(next?: number) {
+    const problem = missingOnStep(step);
+    if (problem) {
+      toast(problem, "err");
+      return;
+    }
     setBusy(true);
     try {
       await profileApi.update(body);
@@ -108,15 +132,13 @@ export function OnboardingPage() {
   }
 
   async function finish() {
-    if (bio.trim().length < 20) {
-      toast("Write a short bio (at least 20 characters) so people know how you work.", "err");
-      setStep(0);
-      return;
-    }
-    if (!skillIds.length || !roleIds.length) {
-      toast("Pick at least one skill and one role so we can match you.", "err");
-      setStep(1);
-      return;
+    for (const i of [0, 1]) {
+      const problem = missingOnStep(i);
+      if (problem) {
+        toast(problem, "err");
+        setStep(i);
+        return;
+      }
     }
     setBusy(true);
     try {
@@ -169,16 +191,64 @@ export function OnboardingPage() {
 
   const steps = ["About you", "Skills & roles", "How you want to build", "Photo & resume"];
   const selectedRoles = (roles.data ?? []).filter((r) => roleIds.includes(r.id));
+  const preview = useMemo<ProfileCard>(() => {
+    const picked = (items: CatalogItem[] | undefined, ids: number[]) =>
+      (items ?? []).filter((item) => ids.includes(item.id)).map((item) => ({ id: item.id, name: item.name }));
+    return {
+      user_id: profile?.user_id ?? 0,
+      full_name: profile?.full_name || "You",
+      avatar_url: photoPreview || profile?.avatar_url,
+      headline: headline.trim(),
+      bio: bio.trim(),
+      experience_level: experience,
+      location_city: city.trim(),
+      location_country: country.trim(),
+      is_remote_ok: step >= 2 && remote,
+      availability: step >= 2 ? availability : "",
+      looking_for: looking,
+      project_intent: step >= 2 ? intent : "",
+      resume_url: profile?.resume_url,
+      has_resume: Boolean(profile?.has_resume || profile?.resume_url),
+      portfolio_url: profile?.portfolio_url,
+      github_url: profile?.github_url,
+      linkedin_url: profile?.linkedin_url,
+      is_pro: profile?.is_pro ?? false,
+      skills: picked(skills.data, skillIds).map((s) => ({ ...s, proficiency: "comfortable" })),
+      roles: picked(roles.data, roleIds),
+      interests: picked(interests.data, interestIds),
+      hackathons: profile?.hackathons ?? [],
+      commitments: profile?.commitments ?? [],
+    };
+  }, [
+    profile,
+    photoPreview,
+    headline,
+    bio,
+    experience,
+    city,
+    country,
+    step,
+    remote,
+    availability,
+    looking,
+    intent,
+    skillIds,
+    roleIds,
+    interestIds,
+    skills.data,
+    roles.data,
+    interests.data,
+  ]);
 
   return (
     <div className="grain min-h-screen bg-canvas px-4 py-10">
-      <div className="mx-auto max-w-2xl">
+      <div className="mx-auto max-w-6xl">
         <p className="text-[11px] font-semibold uppercase tracking-[0.12em] text-faint">Set up your builder card</p>
         <h1 className="mt-1 text-[28px] font-semibold tracking-tight">Tell KRU who you are</h1>
-        <p className="mt-2 text-[14px] text-muted">
+        <p className="mt-2 max-w-2xl text-[14px] text-muted">
           Discovery only shows complete profiles. You need a bio, at least one skill, and one role.
         </p>
-        <ol className="mt-6 flex gap-2">
+        <ol className="mt-6 flex max-w-2xl gap-2">
           {steps.map((s, i) => (
             <li key={s} className={cn("h-1.5 flex-1 rounded-full", i <= step ? "bg-primary" : "bg-line")} />
           ))}
@@ -186,35 +256,53 @@ export function OnboardingPage() {
         <p className="mt-2 text-[12px] font-medium text-muted">
           Step {step + 1} of {steps.length} · {steps[step]}
         </p>
+        {step < 3 ? (
+          <p className="mt-1 text-[12px] text-muted">
+            Fields marked <span className="font-semibold text-primary">*</span> are required.
+          </p>
+        ) : null}
 
-        <div className="mt-6 rounded-[1.5rem] border border-line/80 bg-surface p-6 shadow-[var(--shadow-card)]">
+        <div className="mt-6 grid items-start gap-6 lg:grid-cols-[minmax(0,42rem)_minmax(0,22rem)]">
+        <div className="min-w-0 rounded-[1.5rem] border border-line/80 bg-surface p-6 shadow-[var(--shadow-card)]">
           {step === 0 ? (
             <div className="flex flex-col gap-4">
-              <Field label="What you do" hint="A short line on your card — role, stack, or what you’re known for.">
+              <Field
+                label="Headline"
+                required
+                hint="The line under your name. Your role, stack, or what you’re known for."
+              >
                 <Input
+                  required
                   value={headline}
                   onChange={(e) => setHeadline(e.target.value)}
                   placeholder="Full-stack builder · agents & product"
                 />
               </Field>
-              <Field label="Bio" hint="At least 20 characters. What do you want to build, and how do you like to work?">
-                <Textarea value={bio} onChange={(e) => setBio(e.target.value)} maxLength={4000} />
+              <Field
+                label="Bio"
+                required
+                hint={`At least 20 characters, up to ${BIO_MAX}. What do you want to build, and how do you like to work? ${bio.length}/${BIO_MAX}`}
+              >
+                <Textarea
+                  required
+                  value={bio}
+                  maxLength={BIO_MAX}
+                  onChange={(e) => setBio(e.target.value.slice(0, BIO_MAX))}
+                />
               </Field>
-              <div className="grid gap-4 sm:grid-cols-2">
-                <Field label="City">
-                  <Input value={city} onChange={(e) => setCity(e.target.value)} />
-                </Field>
-                <Field label="Country">
-                  <Input value={country} onChange={(e) => setCountry(e.target.value)} />
-                </Field>
-              </div>
-              <Field label="Experience">
-                <Select value={experience} onChange={(e) => setExperience(e.target.value)}>
-                  <option value="beginner">Beginner</option>
-                  <option value="intermediate">Intermediate</option>
-                  <option value="advanced">Advanced</option>
-                  <option value="expert">Expert</option>
-                </Select>
+              <LocationFields required country={country} city={city} onCountry={setCountry} onCity={setCity} />
+              <Field label="Experience" required>
+                <OptionSelect
+                  aria-label="Experience"
+                  value={experience}
+                  onChange={setExperience}
+                  options={[
+                    { value: "beginner", label: "Beginner" },
+                    { value: "intermediate", label: "Intermediate" },
+                    { value: "advanced", label: "Advanced" },
+                    { value: "expert", label: "Expert" },
+                  ]}
+                />
               </Field>
             </div>
           ) : null}
@@ -223,12 +311,14 @@ export function OnboardingPage() {
             <div className="flex flex-col gap-7">
               <ChoiceGrid
                 label="Roles you play"
+                required
                 hint="Pick one or more. We’ll suggest skills that fit."
                 items={roles.data ?? []}
                 selected={roleIds}
                 onChange={setRoleIds}
               />
               <SkillPicker
+                required
                 items={skills.data ?? []}
                 selected={skillIds}
                 onChange={setSkillIds}
@@ -240,29 +330,49 @@ export function OnboardingPage() {
 
           {step === 2 ? (
             <div className="flex flex-col gap-4">
-              <Field label="Looking for">
-                <Select value={looking} onChange={(e) => setLooking(e.target.value)}>
-                  <option value="project">Projects</option>
-                  <option value="hackathon">Hackathons</option>
-                  <option value="both">Both</option>
-                </Select>
+              <Field label="Looking for" required>
+                <OptionSelect
+                  aria-label="Looking for"
+                  value={looking}
+                  onChange={setLooking}
+                  options={[
+                    { value: "project", label: "Projects" },
+                    { value: "hackathon", label: "Hackathons" },
+                    { value: "both", label: "Both" },
+                  ]}
+                />
               </Field>
               <Field
                 label="Project intent"
+                required
                 hint="Have a project? You’ll see people who want one. Want a project? You’ll see owners recruiting."
               >
-                <Select value={intent} onChange={(e) => setIntent(e.target.value)}>
-                  <option value="want_project">I want a project</option>
-                  <option value="have_project">I have a project</option>
-                  <option value="both">Both</option>
-                </Select>
+                <OptionSelect
+                  aria-label="Project intent"
+                  value={intent}
+                  onChange={setIntent}
+                  options={[
+                    { value: "want_project", label: "I want a project" },
+                    { value: "have_project", label: "I have a project" },
+                    { value: "both", label: "Both" },
+                  ]}
+                />
               </Field>
-              <Field label="Availability">
-                <Select value={availability} onChange={(e) => setAvailability(e.target.value)}>
-                  <option value="available">Open to teaming up</option>
-                  <option value="busy">Busy</option>
-                  <option value="unavailable">Unavailable</option>
-                </Select>
+              <Field
+                label="Availability"
+                required
+                hint="Busy stays in discovery and ranks a little lower. Unavailable is left out of the deck."
+              >
+                <OptionSelect
+                  aria-label="Availability"
+                  value={availability}
+                  onChange={setAvailability}
+                  options={[
+                    { value: "available", label: "Open to teaming up" },
+                    { value: "busy", label: "Busy — still shown, ranked lower" },
+                    { value: "unavailable", label: "Unavailable — hidden from discovery" },
+                  ]}
+                />
               </Field>
               <label className="flex items-center gap-2 text-[14px]">
                 <input
@@ -281,7 +391,7 @@ export function OnboardingPage() {
               {PROFILE_MEDIA_ENABLED ? (
                 <DropZone
                   label="Profile photo"
-                  hint="JPG, PNG, or WebP."
+                  hint="Optional. JPG, PNG, or WebP."
                   accept="image/jpeg,image/png,image/webp"
                   cta={photoPreview || profile?.avatar_url ? "Replace photo" : "Choose photo"}
                   emptyTitle="Click to upload a photo"
@@ -311,13 +421,13 @@ export function OnboardingPage() {
                   label="Resume"
                   hint="Optional PDF — it helps people decide faster."
                   accept="application/pdf"
-                  cta={resumeName || profile?.resume_url ? "Replace PDF" : "Choose PDF"}
+                  cta={resumeName || profile?.has_resume || profile?.resume_url ? "Replace PDF" : "Choose PDF"}
                   emptyTitle="Click to upload your resume"
                   emptyBody="PDF only — or drop the file here"
                   icon={<FileText size={22} strokeWidth={1.75} />}
                   uploading={uploading === "resume"}
                   preview={
-                    resumeName || profile?.resume_url ? (
+                    resumeName || profile?.has_resume || profile?.resume_url ? (
                       <div className="flex min-w-0 items-center gap-3">
                         <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-primary-soft text-primary-deep">
                           <FileText size={20} />
@@ -354,6 +464,17 @@ export function OnboardingPage() {
             )}
           </div>
         </div>
+        <aside className="min-w-0 lg:sticky lg:top-6">
+          <Card className="overflow-hidden rounded-[1.5rem]">
+            <BuilderCard card={preview} linkedName={false} />
+          </Card>
+          <p className="mt-3 text-[12px] leading-5 text-muted">
+            {headline.trim() && bio.trim().length >= 20 && roleIds.length && skillIds.length
+              ? "This is what other builders see when they swipe."
+              : "Add more details to see how your card looks."}
+          </p>
+        </aside>
+        </div>
       </div>
     </div>
   );
@@ -362,12 +483,14 @@ export function OnboardingPage() {
 function ChoiceGrid({
   label,
   hint,
+  required,
   items,
   selected,
   onChange,
 }: {
   label: string;
   hint: string;
+  required?: boolean;
   items: CatalogItem[];
   selected: number[];
   onChange: (ids: number[]) => void;
@@ -377,7 +500,7 @@ function ChoiceGrid({
   }
   return (
     <div>
-      <SectionLabel label={label} count={selected.length} hint={hint} />
+      <SectionLabel label={label} count={selected.length} hint={hint} required={required} />
       <div className="mt-3 grid grid-cols-2 gap-2">
         {items.map((item) => {
           const on = selected.includes(item.id);
@@ -415,11 +538,13 @@ function SkillPicker({
   selected,
   onChange,
   selectedRoles,
+  required,
 }: {
   items: CatalogItem[];
   selected: number[];
   onChange: (ids: number[]) => void;
   selectedRoles: CatalogItem[];
+  required?: boolean;
 }) {
   const [q, setQ] = useState("");
   const [tab, setTab] = useState<string>("suggested");
@@ -477,8 +602,9 @@ function SkillPicker({
     <div>
       <SectionLabel
         label="Skills"
+        required={required}
         count={selected.length}
-        hint="Type to add — faster than hunting a long list. Browse by category if you prefer."
+        hint="At least one. Type to add — faster than hunting a long list."
       />
       {selectedItems.length ? (
         <div className="mt-3 flex flex-wrap gap-1.5">
@@ -729,11 +855,24 @@ function DropZone({
   );
 }
 
-function SectionLabel({ label, count, hint }: { label: string; count: number; hint: string }) {
+function SectionLabel({
+  label,
+  count,
+  hint,
+  required,
+}: {
+  label: string;
+  count: number;
+  hint: string;
+  required?: boolean;
+}) {
   return (
     <div>
       <div className="flex items-baseline justify-between gap-3">
-        <span className="text-[12px] font-semibold tracking-[0.02em] text-ink">{label}</span>
+        <span className="text-[12px] font-semibold tracking-[0.02em] text-ink">
+          {label}
+          {required ? <RequiredMark /> : null}
+        </span>
         <span className="text-[11px] font-medium text-muted">{count ? `${count} selected` : "None yet"}</span>
       </div>
       <p className="mt-1 text-[12px] text-muted">{hint}</p>

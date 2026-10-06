@@ -151,7 +151,7 @@ pkg/              reusable helper packages (no business logic)
   auth/jwt        HS256 access tokens
   auth/password   bcrypt + secure random tokens
   auth/oauth      Provider interface, Google and GitHub implementations, registry
-  storage/        Storage interface + local-disk implementation (served at /uploads)
+  storage/        Profile photo and resume storage. R2 in production (browser uploads direct); local disk in development.
   apperror/       typed errors → HTTP status codes
   httpx/          JSON envelope, error mapping, bind + validation helpers
 migrations/       001_schema.sql (DDL), 002_seed.sql (skills, roles, interests, sample hackathons)
@@ -172,7 +172,7 @@ Protected routes need `Authorization: Bearer <access_token>`.
 | Health | `GET /healthz`, `GET /readyz` |
 | Auth | `POST /auth/register`, `/login`, `/refresh`, `/logout`, `/logout-all`, `/forgot-password`, `/reset-password`, `/change-password`; `GET /auth/me`; `GET /auth/oauth/providers`, `/auth/oauth/:provider/start`, `/auth/oauth/:provider/callback` |
 | Catalog | `GET /catalog/skills`, `/catalog/roles`, `/catalog/interests` |
-| Profile | `GET/PUT/PATCH /profile/me`, `POST /profile/photo`, `POST /profile/resume`, `GET /profiles/:userID` |
+| Profile | `GET/PUT/PATCH /profile/me`, `POST /profile/photo/upload-url`, `POST /profile/photo/complete`, `POST /profile/resume/upload-url`, `POST /profile/resume/complete`, `GET /profiles/:userID`, `GET /profiles/:userID/resume` |
 | Hackathons | `GET/POST /hackathons`, `GET /hackathons/mine`, `GET /hackathons/:id`, `POST /hackathons/:id/join`, `DELETE /hackathons/:id/leave`, `GET /hackathons/:id/participants` |
 | Projects | `GET/POST /projects`, `GET /projects/mine`, `GET/PATCH/DELETE /projects/:id` |
 | Discovery | `GET /discovery/deck?mode=project\|hackathon[&hackathon_id=]`, `POST /discovery/deck/refresh` |

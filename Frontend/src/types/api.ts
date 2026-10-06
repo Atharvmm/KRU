@@ -73,6 +73,7 @@ export type ProfileCard = {
   looking_for: string;
   project_intent: string;
   resume_url?: string;
+  has_resume?: boolean;
   portfolio_url?: string;
   github_url?: string;
   linkedin_url?: string;

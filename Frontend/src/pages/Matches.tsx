@@ -8,8 +8,10 @@ import { ReportDialog } from "@/components/ReportDialog";
 import { Button } from "@/components/ui/Button";
 import { Card, Chip, Empty, Spinner } from "@/components/ui/Card";
 import { Avatar } from "@/components/ui/Avatar";
+import { ResumeLink } from "@/components/ResumeLink";
 import { matchApi } from "@/lib/endpoints";
-import { mediaUrl, PROFILE_MEDIA_ENABLED } from "@/lib/config";
+import { PROFILE_MEDIA_ENABLED } from "@/lib/config";
+import { cardHasResume } from "@/lib/media";
 import { experienceLabel, relativeTime } from "@/lib/format";
 import { useToast } from "@/hooks/useToast";
 import { ApiError } from "@/lib/api";
@@ -245,7 +247,7 @@ function IncomingCard({ request: r }: { request: IncomingRequest }) {
   const hackName =
     isHackathon && r.context_id ? from.hackathons?.find((h) => h.id === r.context_id)?.name : undefined;
   const hasLinks = Boolean(
-    (PROFILE_MEDIA_ENABLED && from.resume_url) || from.github_url || from.linkedin_url || from.portfolio_url,
+    (PROFILE_MEDIA_ENABLED && cardHasResume(from)) || from.github_url || from.linkedin_url || from.portfolio_url,
   );
 
   return (
@@ -292,7 +294,7 @@ function IncomingCard({ request: r }: { request: IncomingRequest }) {
           </div>
 
           {from.bio ? (
-            <blockquote className="hand-note mt-4 line-clamp-3 rounded-r-xl border-l-2 border-primary-deep bg-amber-soft/60 py-2 pl-4 pr-3 text-[14px] leading-relaxed text-ink">
+            <blockquote className="hand-note mt-4 line-clamp-3 min-w-0 max-w-full overflow-hidden rounded-r-xl border-l-2 border-primary-deep bg-amber-soft/60 py-2 pl-4 pr-3 text-[14px] leading-relaxed break-words text-ink [overflow-wrap:anywhere]">
               {from.bio}
             </blockquote>
           ) : null}
@@ -318,15 +320,14 @@ function IncomingCard({ request: r }: { request: IncomingRequest }) {
 
           {hasLinks ? (
             <div className="mt-4 flex flex-wrap items-center gap-2">
-              {PROFILE_MEDIA_ENABLED && from.resume_url ? (
-                <a
-                  href={mediaUrl(from.resume_url)}
-                  target="_blank"
-                  rel="noreferrer"
-                  className="inline-flex h-8 items-center rounded-full border border-line/80 bg-surface px-3 text-[12px] font-medium hover:bg-inset"
+              {PROFILE_MEDIA_ENABLED && cardHasResume(from) ? (
+                <ResumeLink
+                  userId={from.user_id}
+                  legacyUrl={from.resume_url}
+                  className="inline-flex h-8 items-center rounded-full border border-line/80 bg-surface px-3 text-[12px] font-medium hover:bg-inset disabled:opacity-60"
                 >
                   View resume
-                </a>
+                </ResumeLink>
               ) : null}
               {from.github_url ? (
                 <a

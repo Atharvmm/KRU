@@ -1,5 +1,6 @@
-import { api, del, get, patch, post, put } from "./api";
+import { ApiError, api, del, get, patch, post, put } from "./api";
 import { PROFILE_MEDIA_ENABLED } from "./config";
+import { prepareAvatar } from "./media";
 import { idsParam, qs } from "./format";
 import type {
   AppNotification,
@@ -62,19 +63,48 @@ export const profileApi = {
     if (!PROFILE_MEDIA_ENABLED) {
       return Promise.resolve({ data: { avatar_url: "" } });
     }
-    const fd = new FormData();
-    fd.append("file", file);
-    return api<{ avatar_url: string }>("/profile/photo", { method: "POST", body: fd });
+    return uploadMedia("photo", file);
   },
   uploadResume: (file: File) => {
     if (!PROFILE_MEDIA_ENABLED) {
-      return Promise.resolve({ data: { resume_url: "" } });
+      return Promise.resolve({ data: { has_resume: false } });
     }
-    const fd = new FormData();
-    fd.append("file", file);
-    return api<{ resume_url: string }>("/profile/resume", { method: "POST", body: fd });
+    return uploadMedia("resume", file);
   },
+  resumeLink: (userId: number) => get<{ url: string }>(`/profiles/${userId}/resume`),
 };
+
+type UploadIntent = { key: string; upload_url: string; headers: Record<string, string> };
+
+async function uploadMedia(kind: "photo" | "resume", file: File) {
+  let body: Blob = file;
+  let contentType = file.type || (kind === "resume" ? "application/pdf" : "");
+  if (kind === "photo") {
+    const prepared = await prepareAvatar(file);
+    body = prepared.body;
+    contentType = prepared.contentType;
+  }
+  if (kind === "resume" && contentType !== "application/pdf") {
+    throw new ApiError(400, "bad_request", "Resume must be a PDF.");
+  }
+  const { data } = await api<UploadIntent>(`/profile/${kind}/upload-url`, {
+    method: "POST",
+    body: { content_type: contentType, size: body.size },
+  });
+  const put = await fetch(data.upload_url, {
+    method: "PUT",
+    headers: data.headers,
+    body,
+    credentials: "omit",
+  });
+  if (!put.ok) {
+    throw new ApiError(put.status, "upload_failed", kind === "photo" ? "Could not upload photo" : "Could not upload resume");
+  }
+  if (kind === "photo") {
+    return api<{ avatar_url: string }>("/profile/photo/complete", { method: "POST", body: { key: data.key } });
+  }
+  return api<{ has_resume: boolean }>("/profile/resume/complete", { method: "POST", body: { key: data.key } });
+}
 
 export const discoveryApi = {
   deck: (mode: Mode, extra: DeckFilters & { hackathon_id?: number; project_id?: number; limit?: number; refresh?: boolean }) =>

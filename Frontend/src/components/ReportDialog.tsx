@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { useMutation } from "@tanstack/react-query";
-import { Field, Select, Textarea } from "@/components/ui/Field";
+import { Field, Textarea } from "@/components/ui/Field";
+import { OptionSelect } from "@/components/ui/OptionSelect";
 import { Button } from "@/components/ui/Button";
 import { Modal } from "@/components/ui/Modal";
 import { useConfirm } from "@/components/ui/ConfirmDialog";
@@ -38,14 +39,19 @@ export function ReportDialog({
           Reports are reviewed privately. Repeat reports can automatically hide a profile from discovery.
         </p>
         <Field label="Reason">
-          <Select value={reason} onChange={(e) => setReason(e.target.value)}>
-            <option value="fake_profile">Fake profile</option>
-            <option value="spam">Spam</option>
-            <option value="harassment">Harassment</option>
-            <option value="inappropriate">Inappropriate</option>
-            <option value="scam">Scam</option>
-            <option value="other">Other</option>
-          </Select>
+          <OptionSelect
+            aria-label="Reason"
+            value={reason}
+            onChange={setReason}
+            options={[
+              { value: "fake_profile", label: "Fake profile" },
+              { value: "spam", label: "Spam" },
+              { value: "harassment", label: "Harassment" },
+              { value: "inappropriate", label: "Inappropriate" },
+              { value: "scam", label: "Scam" },
+              { value: "other", label: "Other" },
+            ]}
+          />
         </Field>
         <Field label="Details (optional)">
           <Textarea value={details} onChange={(e) => setDetails(e.target.value)} maxLength={1000} />

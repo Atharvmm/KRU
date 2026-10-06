@@ -41,12 +41,13 @@ type Handlers struct {
 
 // Deps are the cross-cutting dependencies the router needs.
 type Deps struct {
-	Cfg       *config.Config
-	Log       *slog.Logger
-	JWT       *jwt.Manager
-	UploadDir string       // served at /uploads
-	Health    func() gin.H // returns dependency health
-	StartedAt time.Time
+	Cfg         *config.Config
+	Log         *slog.Logger
+	JWT         *jwt.Manager
+	UploadDir   string       // served at /uploads when set (local dev)
+	MediaUpload http.Handler // unauthenticated local PUT target; nil when using R2
+	Health      func() gin.H // returns dependency health
+	StartedAt   time.Time
 }
 
 func New(d Deps, h Handlers) *gin.Engine {
@@ -77,8 +78,13 @@ func New(d Deps, h Handlers) *gin.Engine {
 		c.JSON(code, status)
 	})
 
-	// Static: uploaded files + the tiny dev web client
-	r.Static("/uploads", d.UploadDir)
+	// Local development serves uploaded files. Production reads them from R2.
+	if d.UploadDir != "" {
+		r.Static("/uploads", d.UploadDir)
+	}
+	if d.MediaUpload != nil {
+		r.PUT("/api/v1/media/upload", gin.WrapH(d.MediaUpload))
+	}
 	r.Static("/app", "./web")
 
 	v1 := r.Group("/api/v1")

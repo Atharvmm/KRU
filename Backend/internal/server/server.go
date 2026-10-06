@@ -61,8 +61,10 @@ func New(ctx context.Context, cfg *config.Config, log *slog.Logger) (*Server, er
 		_ = db.Close()
 		return nil, fmt.Errorf("redis: %w", err)
 	}
-	store, err := storage.NewLocal(cfg.Storage.UploadDir, cfg.App.BaseURL+"/uploads")
+	store, uploadDir, mediaUpload, err := openStorage(cfg, log)
 	if err != nil {
+		_ = rdb.Close()
+		_ = db.Close()
 		return nil, err
 	}
 	bus := eventbus.NewMemoryBus(log, 4, 2048)
@@ -123,7 +125,7 @@ func New(ctx context.Context, cfg *config.Config, log *slog.Logger) (*Server, er
 	// ---- router
 	started := time.Now()
 	engine := router.New(router.Deps{
-		Cfg: cfg, Log: log, JWT: jm, UploadDir: store.BaseDir(), StartedAt: started,
+		Cfg: cfg, Log: log, JWT: jm, UploadDir: uploadDir, MediaUpload: mediaUpload, StartedAt: started,
 		Health: func() gin.H {
 			hctx, cancel := context.WithTimeout(context.Background(), 2*time.Second)
 			defer cancel()
@@ -167,6 +169,38 @@ func (s *Server) Run(ctx context.Context) error {
 	case <-ctx.Done():
 		return s.shutdown()
 	}
+}
+
+func openStorage(cfg *config.Config, log *slog.Logger) (storage.Store, string, http.Handler, error) {
+	maxBytes := cfg.Storage.MaxUploadMB * 1024 * 1024
+	if maxBytes <= 0 {
+		maxBytes = 5 * 1024 * 1024
+	}
+	if cfg.Storage.UseR2() {
+		store, err := storage.NewR2(storage.R2Options{
+			Endpoint:      cfg.Storage.R2Endpoint,
+			AccessKey:     cfg.Storage.R2AccessKeyID,
+			SecretKey:     cfg.Storage.R2SecretAccessKey,
+			PublicBucket:  cfg.Storage.R2PublicBucket,
+			PublicBaseURL: cfg.Storage.R2PublicBaseURL,
+			PrivateBucket: cfg.Storage.R2PrivateBucket,
+		}, maxBytes)
+		if err != nil {
+			return nil, "", nil, fmt.Errorf("r2: %w", err)
+		}
+		log.Info("object storage", "backend", "r2", "public_bucket", cfg.Storage.R2PublicBucket)
+		return store, "", nil, nil
+	}
+	if cfg.App.IsDev() {
+		local, err := storage.NewLocal(cfg.Storage.UploadDir, cfg.App.BaseURL+"/uploads", cfg.App.BaseURL, cfg.Auth.JWTSecret, maxBytes)
+		if err != nil {
+			return nil, "", nil, err
+		}
+		log.Info("object storage", "backend", "local", "dir", local.BaseDir())
+		return local, local.BaseDir(), local.UploadHandler(), nil
+	}
+	log.Warn("object storage disabled; set R2_* env vars to enable photo and resume uploads")
+	return storage.Disabled{}, "", nil, nil
 }
 
 func (s *Server) shutdown() error {

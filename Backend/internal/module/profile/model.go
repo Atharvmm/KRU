@@ -77,6 +77,7 @@ type Card struct {
 	LookingFor      string              `json:"looking_for"`
 	ProjectIntent   string              `json:"project_intent"`
 	ResumeURL       string              `json:"resume_url,omitempty"`
+	HasResume       bool                `json:"has_resume,omitempty"`
 	PortfolioURL    string              `json:"portfolio_url,omitempty"`
 	GithubURL       string              `json:"github_url,omitempty"`
 	LinkedinURL     string              `json:"linkedin_url,omitempty"`
